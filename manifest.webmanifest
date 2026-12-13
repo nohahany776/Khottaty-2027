@@ -1,0 +1,10 @@
+{
+  "name": "خطتي 2027",
+  "short_name": "خطتي 2027",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8edf2",
+  "theme_color": "#ead9e9",
+  "lang": "ar",
+  "dir": "rtl"
+}
