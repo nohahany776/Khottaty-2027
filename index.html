@@ -117,7 +117,7 @@ migrate();
 let current='annual';
 
 const ICONS={annual:'📅',monthly:'🗓️',weekly:'📆',daily:'✅',routine:'🕰️',goals:'🎯',habits:'🌷',courses:'🎓',quran:'📖',budget:'👛',notes:'📝',reports:'📊',backup:'💾'};
-function drawTiles(){$('tiles').className='grid tiles3';const T=pages.map(p=>`<button class="tile" onclick="openPage('${p[0]}')"><span class="ic">${ICONS[p[0]]}</span><b>${p[1]}</b></button>`);T.push(`<button class="tile" onclick="show('reports')"><span class="ic">${ICONS.reports}</span><b>التقارير</b></button>`,`<button class="tile" onclick="show('backup')"><span class="ic">${ICONS.backup}</span><b>النسخ الاحتياطي</b></button>`);$('tiles').innerHTML=T.join('')}
+function drawTiles(){$('tiles').className='grid tiles3';const T=[`<button class="tile routine-shortcut" onclick="openPage('routine')"><span class="ic">🕰️</span><b>روتيني اليومي</b></button>`,...pages.filter(p=>p[0]!=='routine').map(p=>`<button class="tile" onclick="openPage('${p[0]}')"><span class="ic">${ICONS[p[0]]}</span><b>${p[1]}</b></button>`)];T.push(`<button class="tile" onclick="show('reports')"><span class="ic">${ICONS.reports}</span><b>التقارير</b></button>`,`<button class="tile" onclick="show('backup')"><span class="ic">${ICONS.backup}</span><b>النسخ الاحتياطي</b></button>`);$('tiles').innerHTML=T.join('')}
 let taskTab='all',taskDay=localISO();
 function setTaskDay(n){const d=new Date(taskDay+'T12:00');d.setDate(d.getDate()+n);taskDay=localISO(d);draw('daily')}
 function setTaskTab(t){taskTab=t;draw('daily')}
