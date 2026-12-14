@@ -1,12 +1,28 @@
-const CACHE='khottaty-2027-v8';
-const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./icons/rose-top.png','./icons/rose-bottom.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-// الشبكة أولًا لضمان وصول التحديثات، ثم النسخة المخزنة عند عدم وجود إنترنت
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(res=>{
-    if(res&&res.ok&&new URL(e.request.url).origin===location.origin){const copy=res.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}
-    return res;
-  }).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
+const CACHE='khottaty-2027-v9';
+const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./rose-top.png','./rose-bottom.png'];
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    await Promise.all(FILES.map(async file=>{try{await cache.add(file)}catch(error){console.warn('Cache skipped:',file,error)}}));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch',event=>{
+  if(event.request.method!=='GET')return;
+  event.respondWith((async()=>{
+    try{
+      const response=await fetch(event.request);
+      if(response&&response.ok&&new URL(event.request.url).origin===self.location.origin){
+        const cache=await caches.open(CACHE);cache.put(event.request,response.clone()).catch(()=>{});
+      }
+      return response;
+    }catch(error){const cached=await caches.match(event.request);return cached||caches.match('./index.html')}
+  })());
 });
