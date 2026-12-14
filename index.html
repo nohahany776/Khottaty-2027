@@ -104,6 +104,20 @@ footer{display:none}
  #cover>.cv2 .dpa{bottom:30px;font-size:12px}
 }
 
+
+/* فهرس 2027: توزيع هادئ وواضح للأقسام الموجودة */
+#tiles.index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;margin-top:20px}
+#tiles .index-tile{display:flex;align-items:center;gap:10px;min-height:94px;padding:13px 11px;text-align:right;border-radius:8px 19px 8px 19px;background:linear-gradient(145deg,#fffefd,#fbf1f6);border:1px solid #ead8e5;box-shadow:0 5px 14px #806a8a0c}
+#tiles .index-tile:before{width:3px;background:linear-gradient(#d6b5cc,#c6a276)}
+#tiles .index-tile:after{content:none}
+#tiles .index-tile .ic{flex:0 0 42px;width:42px;height:42px;border-radius:14px;background:#f7eaf1;display:grid;place-items:center;font-size:23px;box-shadow:inset 0 0 0 1px #eedce8}
+#tiles .index-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+#tiles .index-copy b{font-size:12px;line-height:1.5;margin:0;color:#59445f}
+#tiles .index-copy small{display:block;font-size:9px;line-height:1.6;color:#9a8999;white-space:normal}
+#tiles .index-arrow{color:#b28aa9;font-size:22px;line-height:1;flex:none}
+#tiles.index-grid+.nav{margin-top:18px}
+@media(max-width:360px){#tiles.index-grid{gap:8px}#tiles .index-tile{gap:7px;padding:10px 8px;min-height:88px}#tiles .index-tile .ic{width:36px;height:36px;flex-basis:36px;font-size:20px}#tiles .index-copy b{font-size:11px}#tiles .index-copy small{font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -155,7 +169,7 @@ migrate();
 let current='annual';
 
 const ICONS={annual:'📅',monthly:'🗓️',weekly:'📆',daily:'✅',routine:'🕰️',goals:'🎯',habits:'🌷',courses:'🎓',quran:'📖',budget:'👛',notes:'📝',reports:'📊',backup:'💾'};
-function drawTiles(){$('tiles').className='grid tiles3';const T=[...pages.map(p=>`<button class="tile" onclick="openPage('${p[0]}')"><span class="ic">${p[0]==='daily'?'🕰️':ICONS[p[0]]}</span><b>${p[1]}</b></button>`)];$('tiles').innerHTML=T.join('')}
+function drawTiles(){$('tiles').className='grid index-grid';$('tiles').innerHTML=pages.map((p,i)=>`<button class="tile index-tile" onclick="openPage('${p[0]}')"><span class="ic">${p[0]==='daily'?'🕰️':ICONS[p[0]]}</span><span class="index-copy"><b>${p[1]}</b><small>${p[2]||''}</small></span><span class="index-arrow" aria-hidden="true">‹</span></button>`).join('')}
 let taskTab='all',taskDay=localISO();
 function setTaskDay(n){const d=new Date(taskDay+'T12:00');d.setDate(d.getDate()+n);taskDay=localISO(d);draw('daily')}
 function daySortMinutes(v){const s=String(v||'');if(s.includes('الفجر'))return 300;const m=s.match(/(\\d{1,2}):(\\d{2})/);if(!m)return 1380;let h=Number(m[1]),min=Number(m[2]);if(s.includes('ص')&&h===12)h=0;else if((s.includes('م')||s.includes('ظهر')||s.includes('عصر')||s.includes('مغرب')||s.includes('مساء'))&&h<12)h+=12;else if(!s.includes('ص')&&h>=2&&h<=5)h+=12;return h*60+min}
