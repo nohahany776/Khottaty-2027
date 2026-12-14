@@ -76,6 +76,34 @@ footer{display:none}
 .report-details{background:#fff;border:1px solid #eee0e9;border-radius:18px;padding:14px;margin:12px 0}.report-details>summary{color:#765a79;font-weight:700;font-size:13px;padding:3px}.report-detail-body{padding-top:10px}.report-detail-body h4{margin:15px 0 8px}.report-number{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fcf5f9;border-radius:13px;padding:10px;margin:7px 0}.report-number b{color:#765a79;font-size:16px}.report-number span{color:#938394;font-size:10px;margin-left:5px}.report-line{display:flex;justify-content:space-between;border-bottom:1px solid #f2e8ef;padding:7px 2px;font-size:11px}.report-line b{color:#765a79}.report-empty{font-size:11px;color:#a0929d;text-align:center;padding:12px}.report-start{background:#fff8fb;border:1px dashed #dfc5d8;border-radius:16px;line-height:1.9}
 @media(max-width:360px){.report-overview{gap:6px;padding:10px}.report-donut{width:102px;height:102px}.report-donut b{width:76px;height:76px}}
 
+
+/* تحسين تكوين الغلاف: لوحة واحدة متوازنة على شاشة الموبايل */
+#cover.cover{min-height:calc(100svh - 32px);padding:0;border:0;background:transparent;box-shadow:none;overflow:visible}
+#cover.cover:before,#cover.cover:after{display:none}
+#cover>.cv2{width:100%;min-height:calc(100svh - 32px);padding:48px 26px 58px;border:1px solid #fff;border-radius:5px 34px 5px 34px;box-shadow:0 22px 60px #705b7624,inset 0 0 0 8px #ffffff65,inset 0 0 0 9px #c9a77a55;justify-content:center}
+#cover>.cv2:before{content:"";position:absolute;inset:18px;border:1px solid #c6a2769c;border-radius:3px 25px 3px 25px;box-shadow:inset 0 0 0 5px #ffffff38;pointer-events:none}
+#cover>.cv2:after{content:"";position:absolute;width:210px;height:210px;left:50%;bottom:-142px;transform:translateX(-50%);border:1px solid #c6a27655;border-radius:50%;box-shadow:0 0 0 13px #ffffff20,0 0 0 26px #c6a27618;pointer-events:none}
+#cover>.cv2 .rose.rt{top:-8px;left:-7px;right:auto;width:61%;max-height:39%;object-fit:contain;opacity:.9}
+#cover>.cv2 .rose.rb{bottom:-8px;right:-8px;left:auto;width:45%;max-height:34%;object-fit:contain;opacity:.9}
+#cover>.cv2 .crown{width:68px;margin:0 0 12px}
+#cover>.cv2 h1{position:relative;z-index:2}
+#cover>.cv2 .tg{margin:20px 0 12px}
+#cover>.cv2 .hrt{margin:0 0 8px;gap:14px}
+#cover>.cv2 .hrt i{width:48px}
+#cover>.cv2 .btn{margin-top:26px}
+#cover>.cv2 .dpa{bottom:38px;left:0;right:0;text-align:center;letter-spacing:1px}
+@media(max-width:430px){
+ #cover.cover{min-height:calc(100svh - 16px)}
+ #cover>.cv2{min-height:calc(100svh - 16px);padding:42px 20px 54px}
+ #cover>.cv2:before{inset:14px}
+ #cover>.cv2 .rose.rt{width:64%;max-height:36%}
+ #cover>.cv2 .rose.rb{width:47%;max-height:31%}
+ #cover>.cv2 .crown{width:60px;margin-bottom:10px}
+ #cover>.cv2 .tg{margin:17px 0 10px}
+ #cover>.cv2 .btn{margin-top:22px}
+ #cover>.cv2 .dpa{bottom:30px;font-size:12px}
+}
+
 </style>
 </head>
 <body>
