@@ -134,13 +134,12 @@ footer{display:none}
 <section id="index" class="hidden">
  <header><button class="soft" onclick="show('cover')">الغلاف</button><h2>فهرس الجورنال</h2><button class="soft" onclick="show('settings')">الإعدادات</button></header>
  <div class="page"><div class="intro">❀　فهرس رحلتك　❀</div><p class="sub" style="text-align:center">مساحتك الخاصة للتخطيط والإنجاز والامتنان</p><div class="grid" id="tiles"></div>
- <div class="nav"><button class="soft" onclick="show('reports')">التقارير والمراجعة</button><button class="soft" onclick="show('backup')">النسخ الاحتياطي</button></div></div>
+ <div class="nav"><button class="soft" onclick="show('backup')">النسخ الاحتياطي</button></div></div>
 </section>
 <section id="view" class="hidden">
  <header><button class="soft" onclick="show('index')">الفهرس</button><h2 id="viewTitle"></h2><button class="soft" onclick="prevPage()">‹ السابق</button><button class="soft" onclick="nextPage()">التالي ›</button></header>
  <div class="page"><div class="intro">❀　✿　❀</div><div id="content"></div></div>
 </section>
-<section id="reports" class="hidden"><header><button class="soft" onclick="show('index')">الفهرس</button><h2>التقارير والمراجعة</h2><span></span></header><div class="page" id="reportContent"></div></section>
 <section id="backup" class="hidden"><header><button class="soft" onclick="show('index')">الفهرس</button><h2>النسخ الاحتياطي</h2><span></span></header><div class="page">
  <p class="sub">صدّري نسخة من بياناتك أو استعيدي نسخة سابقة.</p><button class="btn" onclick="backup()">تصدير نسخة احتياطية</button>
  <label class="soft" style="display:inline-block;margin-right:6px">استعادة نسخة<input type="file" accept=".json,application/json" hidden onchange="restore(event)"></label>
@@ -151,7 +150,7 @@ footer{display:none}
  <div class="card"><h3>حالة البيانات</h3><p class="small">الحفظ تلقائي على هذا الجهاز والمتصفح، ويعمل دون إنترنت بعد أول فتح كامل.</p><button class="danger" onclick="resetApp()">مسح جميع البيانات</button></div>
  </div></section>
 </main>
-<nav id="bnav" class="hidden" aria-label="التنقل الرئيسي"><button data-n="home" onclick="show('index')"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>الرئيسية</button><button data-n="reports" onclick="show('reports')"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-7"/></svg>التقارير</button><button data-n="more" onclick="show('settings')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>المزيد</button></nav>
+<nav id="bnav" class="hidden" aria-label="التنقل الرئيسي"><button data-n="home" onclick="show('index')"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg>الرئيسية</button><button data-n="more" onclick="show('settings')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>المزيد</button></nav>
 <div id="modalRoot"></div><div id="toast" class="toast"></div><footer>خطتي 2027 · كل خطوة محسوبة</footer>
 <script>
 const $=id=>document.getElementById(id);
@@ -185,14 +184,14 @@ function setTaskTab(t){taskTab=t;draw('daily')}
 function toggleAddTask(){const c=$('content').querySelector('[data-addform]');c.classList.toggle('hidden')}
 function pct(a,b){return b?Math.round(a/b*100):0}
 const _draw=draw;draw=function(k){_draw(k);decorate(k)};
-const _dr=drawReports;drawReports=function(){_dr();const d=db.tasks.filter(t=>t.done).length,p=pct(d,db.tasks.length);$('reportContent').insertAdjacentHTML('afterbegin',`<div class="card" style="text-align:center"><h3>نظرة عامة على خطتك</h3><div class="donut" style="--p:${p}"><b>${p}%</b></div><div class="small">${d} من ${db.tasks.length} مهمة مكتملة</div></div><div class="card"><h3>المهام المكتملة شهريًا</h3>${(()=>{const c=Array(12).fill(0);db.tasks.forEach(t=>{if(t.done&&(t.iso||'').startsWith('2027'))c[+t.iso.slice(5,7)-1]++});const mx=Math.max(1,...c);return `<div class="bars" id="bars">${c.map(n=>`<div title="${n}"><i style="height:${n/mx*100}%" data-n="${n}"></i></div>`).join('')}</div><div class="barlbl">${c.map((_,i)=>`<span>${i+1}</span>`).join('')}</div>`})()}</div>`)};
+
 function decorate(k){const c=$('content');
  if(k==='goals'){const gs=db.goals.filter(g=>!g.archived),p=gs.length?Math.round(gs.reduce((a,g)=>a+progressGoal(g),0)/gs.length):0;c.insertAdjacentHTML('afterbegin',`<div class="hero"><span class="big">🏆</span><div style="flex:1"><b>أهداف 2027</b><small>معاً نحو حياة أجمل · ${p}% إنجاز عام</small><div class="progress"><i style="width:${p}%"></i></div></div></div>`)}
 
  if(k==='habits'){c.querySelectorAll('table button.soft').forEach(b=>{const m={'✓':'hd','×':'hn','–':'hs'}[b.textContent.trim()];if(m)b.classList.add(m)});const[y,m0]=db.habitMonth.split('-').map(Number),days=new Date(y,m0,0).getDate();let dn=0,el=0;db.habits.filter(h=>h.trackMonthly!==false).forEach(h=>{for(let d=1;d<=days;d++){if(Array.isArray(h.days)&&h.days.length&&!h.days.includes(new Date(y,m0-1,d).getDay()))continue;const v=h.entries?.[db.habitMonth]?.[d]||'';if(v==='تخطي')continue;el++;if(v==='تمت')dn++}});const p=pct(dn,el);c.insertAdjacentHTML('afterbegin',`<div class="card" style="text-align:center"><h3>نسبة الإنجاز لهذا الشهر</h3><div class="donut" style="--p:${p}"><b>${p}%</b></div></div>`)}
  if(k==='budget'){const sp=spent();c.insertAdjacentHTML('afterbegin',`<div class="hero"><span class="big">👛</span><div style="flex:1"><small>رصيدك المتاح هذا الشهر</small><b>${(db.income||0)-sp}</b><small>الادخار التراكمي: ${db.savings||0}</small></div></div>`)}
 }
-function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');db.last=id;save();window.scrollTo(0,0);$('bnav').classList.toggle('hidden',id==='cover');const nm={index:'home',view:'home',reports:'reports',settings:'more',backup:'more'}[id];document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===nm));if(id==='index')drawTiles();if(id==='reports')drawReports()}
+function show(id){document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden');db.last=id;save();window.scrollTo(0,0);$('bnav').classList.toggle('hidden',id==='cover');const nm={index:'home',view:'home',settings:'more',backup:'more'}[id];document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.n===nm));if(id==='index')drawTiles();/* reports page removed */}
 function openIndex(){show('index')}
 function openPage(k){current=k;$('viewTitle').textContent=pages.find(p=>p[0]===k)[1];draw(k);show('view')}
 function prevPage(){let i=pages.findIndex(p=>p[0]===current);if(i>0)openPage(pages[i-1][0])}
@@ -369,59 +368,6 @@ function addWeeklyTask(){let name=val('weeklyTaskName'),iso=$('weeklyTaskDay').v
 function toggleWeeklyTask(i,v){if(!db.tasks[i])return;db.tasks[i].done=!!v;save();draw('weekly')}
 function deleteWeeklyTask(i){if(!db.tasks[i]||!confirm('حذف المهمة؟'))return;db.tasks.splice(i,1);save();draw('weekly')}
 function weekKey(){let d=new Date(),one=new Date(d.getFullYear(),0,1),week=Math.ceil((((d-one)/86400000)+one.getDay()+1)/7);return d.getFullYear()+'-W'+String(week).padStart(2,'0')}
-let reportMonth='all';
-function drawReports(){
- const inPeriod=t=>reportMonth==='all'||String(t?.iso||t?.date||'').slice(0,7)===reportMonth;
- const tasks=db.tasks.filter(inPeriod),done=tasks.filter(t=>t.done).length,total=tasks.length,pct=total?Math.round(done/total*100):0;
- const overdue=tasks.filter(t=>!t.done&&t.iso&&(t.iso<localISO())).length;
- const goals=db.goals.filter(g=>!g.archived),milestones=goals.flatMap(g=>(g.subs||[]).flatMap(x=>x.milestones||[]));
- const completedMilestones=milestones.filter(m=>m.done).length;
- const goalRows=goals.map(g=>({name:g.name,p:progressGoal(g)}));
- const monthKeys=reportMonth==='all'?Object.keys(db.habitHistory||{}).concat(Object.keys(db.habits.reduce((o,h)=>Object.assign(o,h.entries||{}),{}))):[reportMonth];
- const habits=db.habits.filter(h=>h.trackMonthly===true).map(h=>{
-  let vals=[];monthKeys.forEach(m=>{const ent=h.entries?.[m]||{};Object.values(ent).forEach(v=>vals.push(v))});
-  const d=vals.filter(x=>x==='تمت').length,t=vals.filter(x=>x==='تمت'||x==='لم تتم').length;
-  return {name:h.name,done:d,total:t,p:t?Math.round(d/t*100):0};
- }).filter(h=>h.total>0);
- const monthlyGoalRows=Object.entries(db.monthlyGoals||{}).filter(([month])=>reportMonth==='all'||month===reportMonth).flatMap(([,items])=>items||[]);
- const monthlyDone=monthlyGoalRows.filter(g=>g.done).length,monthlyTotal=monthlyGoalRows.length;
- const weeklyGoalRows=(db.weeklyGoals||[]).filter(g=>{if(reportMonth==='all')return true;const start=g.weekStart||'';if(!start)return false;const end=new Date(start+'T12:00:00');end.setDate(end.getDate()+6);const endISO=localISO(end);return start.slice(0,7)===reportMonth||endISO.slice(0,7)===reportMonth;});
- const weeklyStats=weeklyGoalRows.map(g=>{const linked=tasks.filter(t=>t.weeklyGoalId===g.id);return {done:linked.filter(t=>t.done).length,total:linked.length}});
- const weeklyDone=weeklyStats.filter((x,i)=>weeklyGoalRows[i]).length?weeklyGoalRows.filter(g=>{const linked=tasks.filter(t=>t.weeklyGoalId===g.id);return linked.length>0&&linked.every(t=>t.done)}).length:0;
- const weeklyTotal=weeklyGoalRows.length;
- const weeklyPct=weeklyTotal?Math.round(weeklyDone/weeklyTotal*100):0;
- const monthlyPct=monthlyTotal?Math.round(monthlyDone/monthlyTotal*100):0;
- const courseStats=db.courses.map(c=>{const ls=courseLectures(c),done=ls.filter(l=>l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)).length;return {name:c.name,total:ls.length,done,remaining:ls.length-done,p:ls.length?Math.round(done/ls.length*100):0}});
- const budgetMonths=reportMonth==='all'?Object.keys(db.budgetHistory||{}):[reportMonth];
- const budgetRecords=budgetMonths.map(m=>({month:m,...(db.budgetHistory?.[m]||db.budgetData?.[m]||{})}));
- const expenseRows=reportMonth==='all'?budgetRecords.flatMap(x=>x.expenses||[]):(db.expenses||[]);
- const expenseTotal=expenseRows.reduce((a,e)=>a+Number(e.amount||0),0);
- const expenseCats=Object.entries(expenseRows.reduce((o,e)=>{const c=e.cat||'مختلف';o[c]=(o[c]||0)+Number(e.amount||0);return o},{})).sort((a,b)=>b[1]-a[1]);
- const savedTotal=reportMonth==='all'?budgetRecords.reduce((a,x)=>a+Number(x.saved||0),0):Number(db.budgetHistory?.[reportMonth]?.saved||0);
- const reasons=tasks.flatMap(t=>t.postpones||[]).reduce((o,p)=>{const r=p.reason||'غير محدد';o[r]=(o[r]||0)+1;return o},{});
- const bar=(label,value,detail='')=>`<div class="report-bar"><div class="report-bar-top"><span>${esc(label)}</span><b>${value}%</b></div><div class="report-track"><i style="width:${Math.max(0,Math.min(100,value))}%"></i></div>${detail?`<small>${detail}</small>`:''}</div>`;
- const rows=(arr,empty)=>arr.length?arr.join(''): `<p class="report-empty">${empty}</p>`;
- const courseReport=rows(courseStats.map(c=>`<div class="report-bar"><div class="report-bar-top"><span>${esc(c.name)}</span><b>${c.done} من ${c.total} محاضرة</b></div><div class="report-track"><i style="width:${c.p}%"></i></div><small>${c.remaining} محاضرة متبقية</small></div>`),'لم تُضاف كورسات بعد.');
- const goalChart=rows(goalRows.map(g=>bar(g.name,g.p)),'لم تُضاف أهداف بعد.');
- const habitChart=rows(habits.map(h=>bar(h.name,h.p,`${h.done} من ${h.total} مرات مسجلة`)),'لا توجد عادات مختارة مسجلة في الفترة.');
-
- const expenseChart=rows(expenseCats.map(([cat,amount])=>`<div class="report-bar"><div class="report-bar-top"><span>${esc(cat)}</span><b>${amount.toLocaleString('ar-EG')}</b></div><div class="report-track"><i style="width:${Math.max(2,amount/(expenseCats[0]?.[1]||1)*100)}%"></i></div></div>`),'لا توجد مصروفات مسجلة في الفترة.');
- const taskPostpones=tasks.reduce((a,t)=>a+(t.postpones||[]).length,0);
- const fmt=n=>Number(n||0).toLocaleString('ar-EG');
- $('reportContent').innerHTML=`
- <section class="report-filter"><div><b>الفترة الزمنية</b><small>اختاري شهرًا محددًا أو اعرضي كل الفترة</small></div><div class="row"><input type="month" value="${reportMonth==='all'?localMonth():reportMonth}" onchange="reportMonth=this.value;drawReports()"><button class="soft" onclick="reportMonth='all';drawReports()">كل الفترة</button></div></section>
- <div class="report-overview">
-  <div class="report-donut-wrap"><div class="donut report-donut" style="--p:${pct}"><b>${pct}%</b></div><strong>إنجاز المهام</strong><small>${done} مكتملة من ${total}</small></div>
-  <div class="report-stats"><div><b>${goals.length}</b><span>أهداف نشطة</span></div><div><b>${overdue}</b><span>مهام متأخرة</span></div><div><b>${completedMilestones}/${milestones.length}</b><span>مراحل مكتملة</span></div></div>
- </div>
- <section class="report-section"><h3>ملخص الإنجاز</h3><div class="report-number"><b>${done}</b><span>مهام مكتملة</span><b>${total-done}</b><span>مهام غير مكتملة</span><b>${taskPostpones}</b><span>مرات تأجيل</span></div></section>
- <details class="report-details"><summary>الأهداف السنوية</summary><div class="report-detail-body">${goalChart}<p class="report-hint">تقدم الأهداف ومراحلها المسجلة.</p></div></details>
- <details class="report-details"><summary>الأهداف الشهرية والأسبوعية</summary><div class="report-detail-body"><div class="report-number"><b>${monthlyDone}/${monthlyTotal}</b><span>أهداف شهرية مكتملة</span><b>${monthlyPct}%</b><span>نسبة إنجاز الأهداف الشهرية</span><b>${weeklyDone}/${weeklyTotal}</b><span>أهداف أسبوعية مكتملة</span><b>${weeklyPct}%</b><span>نسبة إنجاز الأهداف الأسبوعية</span></div></div></details>
- <details class="report-details"><summary>تقييم الكورسات</summary><div class="report-detail-body">${courseReport}<p class="report-hint">عدد المحاضرات ونسبة الإنجاز لكل كورس على حدة، لكل الفترة.</p></div></details>
- <details class="report-details"><summary>الميزانية والادخار</summary><div class="report-detail-body"><div class="report-number"><b>${fmt(expenseTotal)}</b><span>إجمالي المصروفات</span><b>${fmt(savedTotal)}</b><span>الفائض المحوّل للادخار في الشهور المغلقة</span><b>${fmt(db.savings)}</b><span>الادخار التراكمي</span></div><h4>المصروفات حسب الفئة</h4>${expenseChart}</div></details>
- <details class="report-details"><summary>تحليل التأجيل والتعثر</summary><div class="report-detail-body">${rows(Object.entries(reasons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<p class="report-line">${esc(r)} <b>${n}</b></p>`),'لا توجد أسباب تأجيل مسجلة في الفترة.')}</div></details>
- ${!total&&!goals.length&&!db.courses.length&&!expenseRows.length?'<div class="report-empty report-start">ابدئي بتسجيل أهدافك ومهامك وعاداتك ومصروفاتك، وستظهر متابعتك هنا تلقائيًا.</div>':''}`;
-}
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='khottaty-2027-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.goals))throw 0;db=x;migrate();toast('تمت استعادة النسخة');show('index')}catch{toast('ملف النسخة غير صالح')}};r.readAsText(f)}
 function resetApp(){if(confirm('سيتم حذف كل البيانات نهائيًا من هذا المتصفح. هل أنتِ متأكدة؟')){localStorage.removeItem(KEY);db=blank();save();show('index')}}
