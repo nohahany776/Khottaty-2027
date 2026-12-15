@@ -219,15 +219,14 @@ function draw(k){let c=$('content');
  const day=taskDay||localISO(),[habitYear,habitMonthNum,habitDayNum]=day.split('-').map(Number),habitPeriod=day.slice(0,7);
  const routine=db.habits.map((h,i)=>({kind:'habit',habit:h,index:i,name:h.name,time:h.time||'',done:h.entries?.[habitPeriod]?.[habitDayNum]==='تمت',sort:daySortMinutes(h.time),order:i})).filter(x=>!Array.isArray(x.habit.days)||!x.habit.days.length||x.habit.days.includes(new Date(habitYear,habitMonthNum-1,habitDayNum).getDay()));
  const tasks=db.tasks.map((t,i)=>({kind:'task',task:t,index:i,name:t.name,time:t.time||'',sort:daySortMinutes(t.time),order:i})).filter(x=>(x.task.iso||x.task.date||'')===day);
- const flex={kind:'flex',name:'وقت مرن حسب الظروف',time:'2:00 – 5:00 م',sort:14*60,order:999};
- const entries=[...routine,...tasks,flex].sort((a,b)=>a.sort-b.sort||a.order-b.order);
- const completed=entries.filter(x=>x.kind==='habit'?x.done:x.kind==='task'?!!x.task.done:false).length;
- const count=entries.filter(x=>x.kind!=='flex').length;
+ const entries=[...routine,...tasks].sort((a,b)=>a.sort-b.sort||a.order-b.order);
+ const completed=entries.filter(x=>x.kind==='habit'?x.done:!!x.task.done).length;
+ const count=entries.length;
  c.innerHTML=`<p class="sub">كل يومك في صفحة واحدة: مواعيد الروتين الثابتة والمهام المتغيرة مرتبة حسب وقتها. علّمي كل بند عند إنجازه.</p>
  <div class="daynav"><button onclick="setTaskDay(-1)">‹</button><span>${new Date(day+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</span><button onclick="setTaskDay(1)">›</button></div>
  <div class="card"><h3>إضافة مهمة لليوم</h3><div class="row"><input id="newValue" placeholder="اكتبي اسم المهمة"><input id="newTaskTime" type="time" aria-label="وقت المهمة"></div><button class="btn" onclick="addTask()">＋ إضافة إلى جدول اليوم</button></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3>جدول اليوم</h3><span class="pill">${completed} / ${count} منجز</span></div><div class="progress"><i style="width:${count?pct(completed,count):0}%"></i></div>
- ${entries.map(x=>x.kind==='habit'?`<div class="item routine-row"><input type="checkbox" ${x.done?'checked':''} onchange="toggleDailyHabit(${x.index},this.checked)"><label class="${x.done?'done':''}"><span class="routine-time">${esc(x.time)}</span> · ${esc(x.name)}</label><button class="soft" onclick="editHabitTime(${x.index})">تعديل الوقت</button></div>`:x.kind==='task'?`<div class="item todo-item"><input type="checkbox" aria-label="إكمال المهمة" ${x.task.done?'checked':''} onchange="toggleTask(${x.index},this.checked)"><label class="${x.task.done?'done':''}"><span class="routine-time">${esc(x.time||'بدون موعد')}</span> · ${esc(x.name)}</label><button class="danger" onclick="deleteTask(${x.index})" aria-label="حذف المهمة">حذف</button></div>`:`<div class="routine-flex"><b>${esc(x.time)}</b><span>${esc(x.name)}</span><small>هذا الوقت مرن ولا يُحسب ضمن البنود غير المنجزة.</small></div>`).join('')}
+ ${entries.map(x=>x.kind==='habit'?`<div class="item routine-row"><input type="checkbox" ${x.done?'checked':''} onchange="toggleDailyHabit(${x.index},this.checked)"><label class="${x.done?'done':''}"><span class="routine-time">${esc(x.time)}</span> · ${esc(x.name)}</label><button class="soft" onclick="editHabitTime(${x.index})">تعديل الوقت</button></div>`:x.kind==='task'?`<div class="item todo-item"><input type="checkbox" aria-label="إكمال المهمة" ${x.task.done?'checked':''} onchange="toggleTask(${x.index},this.checked)"><label class="${x.task.done?'done':''}"><span class="routine-time">${esc(x.time||'بدون موعد')}</span> · ${esc(x.name)}</label><button class="danger" onclick="deleteTask(${x.index})" aria-label="حذف المهمة">حذف</button></div>`).join('')}
  </div>
 
  <p class="small">المهام المرتبطة بالأهداف والخطط تظل محفوظة وتنعكس على صفحات الأهداف والتقارير.</p>`;
