@@ -392,7 +392,6 @@ function drawReports(){
  const weeklyPct=weeklyTotal?Math.round(weeklyDone/weeklyTotal*100):0;
  const monthlyPct=monthlyTotal?Math.round(monthlyDone/monthlyTotal*100):0;
  const courseStats=db.courses.map(c=>{const ls=courseLectures(c),done=ls.filter(l=>l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)).length;return {name:c.name,total:ls.length,done,remaining:ls.length-done,p:ls.length?Math.round(done/ls.length*100):0}});
- const courseReport=rows(courseStats.map(c=>`<div class="report-bar"><div class="report-bar-top"><span>${esc(c.name)}</span><b>${c.done} من ${c.total} محاضرة</b></div><div class="report-track"><i style="width:${c.p}%"></i></div><small>${c.remaining} محاضرة متبقية</small></div>`),'لم تُضاف كورسات بعد.');
  const budgetMonths=reportMonth==='all'?Object.keys(db.budgetHistory||{}):[reportMonth];
  const budgetRecords=budgetMonths.map(m=>({month:m,...(db.budgetHistory?.[m]||db.budgetData?.[m]||{})}));
  const expenseRows=reportMonth==='all'?budgetRecords.flatMap(x=>x.expenses||[]):(db.expenses||[]);
@@ -402,6 +401,7 @@ function drawReports(){
  const reasons=tasks.flatMap(t=>t.postpones||[]).reduce((o,p)=>{const r=p.reason||'غير محدد';o[r]=(o[r]||0)+1;return o},{});
  const bar=(label,value,detail='')=>`<div class="report-bar"><div class="report-bar-top"><span>${esc(label)}</span><b>${value}%</b></div><div class="report-track"><i style="width:${Math.max(0,Math.min(100,value))}%"></i></div>${detail?`<small>${detail}</small>`:''}</div>`;
  const rows=(arr,empty)=>arr.length?arr.join(''): `<p class="report-empty">${empty}</p>`;
+ const courseReport=rows(courseStats.map(c=>`<div class="report-bar"><div class="report-bar-top"><span>${esc(c.name)}</span><b>${c.done} من ${c.total} محاضرة</b></div><div class="report-track"><i style="width:${c.p}%"></i></div><small>${c.remaining} محاضرة متبقية</small></div>`),'لم تُضاف كورسات بعد.');
  const goalChart=rows(goalRows.map(g=>bar(g.name,g.p)),'لم تُضاف أهداف بعد.');
  const habitChart=rows(habits.map(h=>bar(h.name,h.p,`${h.done} من ${h.total} مرات مسجلة`)),'لا توجد عادات مختارة مسجلة في الفترة.');
 
