@@ -383,7 +383,14 @@ function drawReports(){
   const d=vals.filter(x=>x==='تمت').length,t=vals.filter(x=>x==='تمت'||x==='لم تتم').length;
   return {name:h.name,done:d,total:t,p:t?Math.round(d/t*100):0};
  }).filter(h=>h.total>0);
- const planStats=db.planItems.filter(p=>reportMonth==='all'||p.period===reportMonth||String(p.period||'').startsWith(reportMonth+'-')).map(p=>{const ts=tasks.filter(t=>t.planItemId===p.id),d=ts.filter(t=>t.done).length;return {title:p.title,type:p.type,period:p.period,done:d,total:ts.length,p:ts.length?Math.round(d/ts.length*100):0}});
+ const monthlyGoalRows=Object.entries(db.monthlyGoals||{}).filter(([month])=>reportMonth==='all'||month===reportMonth).flatMap(([,items])=>items||[]);
+ const monthlyDone=monthlyGoalRows.filter(g=>g.done).length,monthlyTotal=monthlyGoalRows.length;
+ const weeklyGoalRows=(db.weeklyGoals||[]).filter(g=>{if(reportMonth==='all')return true;const start=g.weekStart||'';if(!start)return false;const end=new Date(start+'T12:00:00');end.setDate(end.getDate()+6);const endISO=localISO(end);return start.slice(0,7)===reportMonth||endISO.slice(0,7)===reportMonth;});
+ const weeklyStats=weeklyGoalRows.map(g=>{const linked=tasks.filter(t=>t.weeklyGoalId===g.id);return {done:linked.filter(t=>t.done).length,total:linked.length}});
+ const weeklyDone=weeklyStats.filter((x,i)=>weeklyGoalRows[i]).length?weeklyGoalRows.filter(g=>{const linked=tasks.filter(t=>t.weeklyGoalId===g.id);return linked.length>0&&linked.every(t=>t.done)}).length:0;
+ const weeklyTotal=weeklyGoalRows.length;
+ const weeklyPct=weeklyTotal?Math.round(weeklyDone/weeklyTotal*100):0;
+ const monthlyPct=monthlyTotal?Math.round(monthlyDone/monthlyTotal*100):0;
  const lectures=db.courses.flatMap(courseLectures),watched=lectures.filter(l=>l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)).length,applied=lectures.filter(l=>l.status==='تم التطبيق').length;
  const quranRows=db.quran.filter(q=>reportMonth==='all'||String(q.date||q.iso||q.day||'').slice(0,7)===reportMonth);
  const qMem=quranRows.filter(q=>q.type==='حفظ'&&(q.surah||q.from||q.to)).length,qRev=quranRows.filter(q=>q.type==='مراجعة'&&(q.surah||q.from||q.to)).length;
@@ -398,7 +405,7 @@ function drawReports(){
  const rows=(arr,empty)=>arr.length?arr.join(''): `<p class="report-empty">${empty}</p>`;
  const goalChart=rows(goalRows.map(g=>bar(g.name,g.p)),'لم تُضاف أهداف بعد.');
  const habitChart=rows(habits.map(h=>bar(h.name,h.p,`${h.done} من ${h.total} مرات مسجلة`)),'لا توجد عادات مختارة مسجلة في الفترة.');
- const planChart=rows(planStats.map(x=>bar(x.title,x.p,`${planTypeName(x.type)} ${esc(x.period||'')} · ${x.done}/${x.total}`)),'لا توجد بنود خطط مرتبطة بمهام في الفترة.');
+
  const expenseChart=rows(expenseCats.map(([cat,amount])=>`<div class="report-bar"><div class="report-bar-top"><span>${esc(cat)}</span><b>${amount.toLocaleString('ar-EG')}</b></div><div class="report-track"><i style="width:${Math.max(2,amount/(expenseCats[0]?.[1]||1)*100)}%"></i></div></div>`),'لا توجد مصروفات مسجلة في الفترة.');
  const taskPostpones=tasks.reduce((a,t)=>a+(t.postpones||[]).length,0);
  const fmt=n=>Number(n||0).toLocaleString('ar-EG');
@@ -410,7 +417,7 @@ function drawReports(){
  </div>
  <section class="report-section"><h3>ملخص الإنجاز</h3><div class="report-number"><b>${done}</b><span>مهام مكتملة</span><b>${total-done}</b><span>مهام غير مكتملة</span><b>${taskPostpones}</b><span>مرات تأجيل</span></div></section>
  <details class="report-details"><summary>الأهداف السنوية</summary><div class="report-detail-body">${goalChart}<p class="report-hint">تقدم الأهداف ومراحلها المسجلة.</p></div></details>
- <details class="report-details"><summary>الخطط الشهرية والأسبوعية واليومية</summary><div class="report-detail-body">${planChart}</div></details>
+ <details class="report-details"><summary>الأهداف الشهرية والأسبوعية</summary><div class="report-detail-body"><div class="report-number"><b>${monthlyDone}/${monthlyTotal}</b><span>أهداف شهرية مكتملة</span><b>${monthlyPct}%</b><span>نسبة إنجاز الأهداف الشهرية</span><b>${weeklyDone}/${weeklyTotal}</b><span>أهداف أسبوعية مكتملة</span><b>${weeklyPct}%</b><span>نسبة إنجاز الأهداف الأسبوعية</span></div></div></details>
  <details class="report-details"><summary>التطوير والكورسات</summary><div class="report-detail-body"><div class="report-number"><b>${watched}</b><span>محاضرة مكتملة من ${lectures.length}</span><b>${applied}</b><span>محاضرة تم تطبيقها</span></div></div></details>
  <details class="report-details"><summary>الحياة الدينية والقرآن</summary><div class="report-detail-body"><div class="report-number"><b>${qMem}</b><span>سجلات حفظ</span><b>${qRev}</b><span>سجلات مراجعة</span></div></div></details>
  <details class="report-details"><summary>الميزانية والادخار</summary><div class="report-detail-body"><div class="report-number"><b>${fmt(expenseTotal)}</b><span>إجمالي المصروفات</span><b>${fmt(savedTotal)}</b><span>الفائض المحوّل للادخار في الشهور المغلقة</span><b>${fmt(db.savings)}</b><span>الادخار التراكمي</span></div><h4>المصروفات حسب الفئة</h4>${expenseChart}</div></details>
