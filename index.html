@@ -391,9 +391,8 @@ function drawReports(){
  const weeklyTotal=weeklyGoalRows.length;
  const weeklyPct=weeklyTotal?Math.round(weeklyDone/weeklyTotal*100):0;
  const monthlyPct=monthlyTotal?Math.round(monthlyDone/monthlyTotal*100):0;
- const lectures=db.courses.flatMap(courseLectures),watched=lectures.filter(l=>l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)).length,applied=lectures.filter(l=>l.status==='تم التطبيق').length;
- const quranRows=db.quran.filter(q=>reportMonth==='all'||String(q.date||q.iso||q.day||'').slice(0,7)===reportMonth);
- const qMem=quranRows.filter(q=>q.type==='حفظ'&&(q.surah||q.from||q.to)).length,qRev=quranRows.filter(q=>q.type==='مراجعة'&&(q.surah||q.from||q.to)).length;
+ const courseStats=db.courses.map(c=>{const ls=courseLectures(c),done=ls.filter(l=>l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)).length;return {name:c.name,total:ls.length,done,remaining:ls.length-done,p:ls.length?Math.round(done/ls.length*100):0}});
+ const courseReport=rows(courseStats.map(c=>`<div class="report-bar"><div class="report-bar-top"><span>${esc(c.name)}</span><b>${c.done} من ${c.total} محاضرة</b></div><div class="report-track"><i style="width:${c.p}%"></i></div><small>${c.remaining} محاضرة متبقية</small></div>`),'لم تُضاف كورسات بعد.');
  const budgetMonths=reportMonth==='all'?Object.keys(db.budgetHistory||{}):[reportMonth];
  const budgetRecords=budgetMonths.map(m=>({month:m,...(db.budgetHistory?.[m]||db.budgetData?.[m]||{})}));
  const expenseRows=reportMonth==='all'?budgetRecords.flatMap(x=>x.expenses||[]):(db.expenses||[]);
@@ -418,11 +417,10 @@ function drawReports(){
  <section class="report-section"><h3>ملخص الإنجاز</h3><div class="report-number"><b>${done}</b><span>مهام مكتملة</span><b>${total-done}</b><span>مهام غير مكتملة</span><b>${taskPostpones}</b><span>مرات تأجيل</span></div></section>
  <details class="report-details"><summary>الأهداف السنوية</summary><div class="report-detail-body">${goalChart}<p class="report-hint">تقدم الأهداف ومراحلها المسجلة.</p></div></details>
  <details class="report-details"><summary>الأهداف الشهرية والأسبوعية</summary><div class="report-detail-body"><div class="report-number"><b>${monthlyDone}/${monthlyTotal}</b><span>أهداف شهرية مكتملة</span><b>${monthlyPct}%</b><span>نسبة إنجاز الأهداف الشهرية</span><b>${weeklyDone}/${weeklyTotal}</b><span>أهداف أسبوعية مكتملة</span><b>${weeklyPct}%</b><span>نسبة إنجاز الأهداف الأسبوعية</span></div></div></details>
- <details class="report-details"><summary>التطوير والكورسات</summary><div class="report-detail-body"><div class="report-number"><b>${watched}</b><span>محاضرة مكتملة من ${lectures.length}</span><b>${lectures.length-watched}</b><span>محاضرة متبقية</span></div><p class="report-hint">إجمالي متابعة الكورسات لكل الفترة، ولا يتغير باختيار شهر محدد.</p></div></details>
- <details class="report-details"><summary>الحياة الدينية والقرآن</summary><div class="report-detail-body"><div class="report-number"><b>${qMem}</b><span>سجلات حفظ</span><b>${qRev}</b><span>سجلات مراجعة</span></div></div></details>
+ <details class="report-details"><summary>تقييم الكورسات</summary><div class="report-detail-body">${courseReport}<p class="report-hint">عدد المحاضرات ونسبة الإنجاز لكل كورس على حدة، لكل الفترة.</p></div></details>
  <details class="report-details"><summary>الميزانية والادخار</summary><div class="report-detail-body"><div class="report-number"><b>${fmt(expenseTotal)}</b><span>إجمالي المصروفات</span><b>${fmt(savedTotal)}</b><span>الفائض المحوّل للادخار في الشهور المغلقة</span><b>${fmt(db.savings)}</b><span>الادخار التراكمي</span></div><h4>المصروفات حسب الفئة</h4>${expenseChart}</div></details>
  <details class="report-details"><summary>تحليل التأجيل والتعثر</summary><div class="report-detail-body">${rows(Object.entries(reasons).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<p class="report-line">${esc(r)} <b>${n}</b></p>`),'لا توجد أسباب تأجيل مسجلة في الفترة.')}</div></details>
- ${!total&&!goals.length&&!lectures.length&&!quranRows.length&&!expenseRows.length?'<div class="report-empty report-start">ابدئي بتسجيل أهدافك ومهامك وعاداتك ومصروفاتك، وستظهر متابعتك هنا تلقائيًا.</div>':''}`;
+ ${!total&&!goals.length&&!db.courses.length&&!expenseRows.length?'<div class="report-empty report-start">ابدئي بتسجيل أهدافك ومهامك وعاداتك ومصروفاتك، وستظهر متابعتك هنا تلقائيًا.</div>':''}`;
 }
 function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='khottaty-2027-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.goals))throw 0;db=x;migrate();toast('تمت استعادة النسخة');show('index')}catch{toast('ملف النسخة غير صالح')}};r.readAsText(f)}
