@@ -148,6 +148,8 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
 .row>*{flex:1 1 120px}
 @media(max-width:390px){.home-summary{padding:12px}.home-summary-actions{flex-direction:column}.home-summary-actions>*{width:100%}.home-summary-stats{gap:5px}.home-summary-stats b{font-size:16px}}
 
+
+.pin-gate{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#f4e5ee,#e9e1f0);display:flex;align-items:center;justify-content:center;padding:20px}.pin-panel{width:min(420px,100%);background:#fffafd;border:1px solid #fff;border-radius:8px 26px;padding:26px 20px;text-align:center;box-shadow:0 18px 50px #59445f30}.pin-panel h2{color:#674e6d;margin:8px 0}.pin-panel p{color:#948294;font-size:13px;line-height:1.8}.pin-panel input{max-width:240px;margin:8px auto;text-align:center;letter-spacing:8px;font-size:22px}.pin-panel button{margin:8px 4px}
 </style>
 </head>
 <body>
@@ -169,6 +171,7 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
  </div></section>
 <section id="settings" class="hidden"><header><button class="soft" onclick="show('index')">الفهرس</button><h2>الإعدادات</h2><span></span></header><div class="page">
  <div class="card"><h3>بيانات الجورنال</h3><p class="sub">خطتي 2027 · وردي بودري ولافندر · تفاصيل زهرية ناعمة</p><button class="soft" onclick="show('backup')">النسخ والاستعادة</button></div>
+ <div class="card"><h3>قفل التطبيق</h3><p class="small">تغيير الرقم السري أو إلغاء القفل.</p><div class="row"><input id="manageCurrentPin" type="password" inputmode="numeric" maxlength="6" placeholder="الرقم الحالي"></div><div class="row"><input id="manageNewPin" type="password" inputmode="numeric" maxlength="6" placeholder="رقم جديد (4 إلى 6 أرقام)"><input id="manageConfirmPin" type="password" inputmode="numeric" maxlength="6" placeholder="تأكيد الرقم الجديد"></div><div class="actions"><button class="btn" onclick="changePinFromSettings()">تغيير الرقم السري</button><button class="danger" onclick="removePinFromSettings()">إلغاء الرقم السري</button></div></div>
  <div class="card"><h3>حالة البيانات</h3><p class="small">الحفظ تلقائي على هذا الجهاز والمتصفح، ويعمل دون إنترنت بعد أول فتح كامل.</p><button class="danger" onclick="resetApp()">مسح جميع البيانات</button></div>
  </div></section>
 </main>
@@ -195,6 +198,23 @@ function migrate(){
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(db))}
 migrate();
+
+// قفل التطبيق برقم سري محلي
+const PIN_KEY='khottaty2027_pin_v1';
+let pinUnlocked=false;
+const pinHex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+function pinValid(v){return /^\d{4,6}$/.test(String(v||''))}
+async function hashPin(pin,saltHex){const salt=saltHex?new Uint8Array(saltHex.match(/.{2}/g).map(x=>parseInt(x,16))):crypto.getRandomValues(new Uint8Array(16));const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},key,256);return {salt:pinHex(salt),hash:pinHex(bits)}}
+function pinRecord(){try{return JSON.parse(localStorage.getItem(PIN_KEY)||'null')}catch{return null}}
+function pinGateMarkup(){const setup=!pinRecord();return `<div class="pin-gate" id="pinGate"><div class="pin-panel"><div style="font-size:34px">🔒</div><h2>خطتي 2027</h2><p>${setup?'أنشئي رقمًا سريًا للدخول إلى خطتك.':'أدخلي الرقم السري لفتح خطتك.'}</p><input id="gatePin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••"><input id="gatePinConfirm" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="تأكيد الرقم" style="${setup?'':'display:none'}"><div><button class="btn" onclick="${setup?'createFirstPin()':'unlockWithPin()'}">${setup?'حفظ وفتح التطبيق':'دخول'}</button></div><small id="pinGateMessage" style="color:#a04e69"></small></div></div>`}
+function renderPinGate(){document.body.insertAdjacentHTML('beforeend',pinGateMarkup());$('gatePin')?.focus()}
+function pinMessage(t){const e=$('pinGateMessage');if(e)e.textContent=t}
+async function createFirstPin(){const p=$('gatePin').value,c=$('gatePinConfirm').value;if(!pinValid(p)){pinMessage('اكتبي من 4 إلى 6 أرقام.');return}if(p!==c){pinMessage('الرقمان غير متطابقين.');return}try{const h=await hashPin(p);localStorage.setItem(PIN_KEY,JSON.stringify(h));pinUnlocked=true;$('pinGate')?.remove()}catch{pinMessage('تعذر إعداد الرقم السري على هذا المتصفح.')}}
+async function unlockWithPin(){const p=$('gatePin').value,r=pinRecord();if(!pinValid(p)||!r){pinMessage('أدخلي الرقم السري الصحيح.');return}try{const h=await hashPin(p,r.salt);if(h.hash!==r.hash){pinMessage('الرقم السري غير صحيح.');$('gatePin').value='';return}pinUnlocked=true;$('pinGate')?.remove()}catch{pinMessage('تعذر التحقق من الرقم السري.')}}
+async function verifyPin(p){const r=pinRecord();if(!r||!pinValid(p))return false;try{return (await hashPin(p,r.salt)).hash===r.hash}catch{return false}}
+async function changePinFromSettings(){const old=$('manageCurrentPin').value,n=$('manageNewPin').value,c=$('manageConfirmPin').value;if(!await verifyPin(old)){toast('الرقم الحالي غير صحيح');return}if(!pinValid(n)){toast('الرقم الجديد يجب أن يكون من 4 إلى 6 أرقام');return}if(n!==c){toast('تأكيد الرقم الجديد غير مطابق');return}try{localStorage.setItem(PIN_KEY,JSON.stringify(await hashPin(n)));['manageCurrentPin','manageNewPin','manageConfirmPin'].forEach(id=>$(id).value='');toast('تم تغيير الرقم السري')}catch{toast('تعذر تغيير الرقم السري')}}
+async function removePinFromSettings(){const old=$('manageCurrentPin').value;if(!await verifyPin(old)){toast('الرقم الحالي غير صحيح');return}if(!confirm('إلغاء الرقم السري والسماح بفتح التطبيق دون قفل؟'))return;localStorage.removeItem(PIN_KEY);['manageCurrentPin','manageNewPin','manageConfirmPin'].forEach(id=>$(id).value='');toast('تم إلغاء الرقم السري')}
+renderPinGate();
 let current='annual';
 
 const ICONS={annual:'📅',monthly:'🗓️',weekly:'📆',daily:'✅',routine:'🕰️',goals:'🎯',habits:'🌷',courses:'🎓',quran:'📖',budget:'👛',notes:'📝',reports:'📊',backup:'💾'};
