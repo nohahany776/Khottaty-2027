@@ -69,7 +69,6 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         webView.evaluateJavascript("if(typeof show==='function'){show('index')}else{history.back()}", null)
     }
-    }
 
     inner class BackupBridge {
         @JavascriptInterface
