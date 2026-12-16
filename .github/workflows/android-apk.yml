@@ -1,4 +1,5 @@
 name: Build Android APK
+# Rebuild after Android activity source fix
 
 on:
   workflow_dispatch:
