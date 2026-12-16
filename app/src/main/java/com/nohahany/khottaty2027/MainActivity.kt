@@ -10,12 +10,10 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingBackupJson: String? = null
@@ -65,14 +63,12 @@ class MainActivity : AppCompatActivity() {
 
         webView.loadUrl("https://appassets.androidplatform.net/assets/www/index.html")
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                webView.evaluateJavascript(
-                    "if(typeof show==='function' && !document.getElementById('index')?.classList.contains('hidden')){show('index')}else{history.back()}",
-                    null
-                )
-            }
-        })
+    }
+
+    @Deprecated("Deprecated by Android; retained for broad device compatibility")
+    override fun onBackPressed() {
+        webView.evaluateJavascript("if(typeof show==='function'){show('index')}else{history.back()}", null)
+    }
     }
 
     inner class BackupBridge {
