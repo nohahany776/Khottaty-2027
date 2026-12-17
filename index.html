@@ -240,6 +240,21 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
  }
 }
 
+
+/* ملخص بصري للمتابعة الأسبوعية */
+.week-visual{margin:10px 0 15px;padding:14px;border:1px solid #efdce8;border-radius:18px;background:linear-gradient(145deg,#fff,#fbf1f7)}
+.week-visual-title{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#765a79;font-size:13px;font-weight:700}
+.week-visual-title small{font-size:10px;color:#a0929d;font-weight:400}
+.week-visual-top{display:flex;align-items:center;gap:13px;margin:8px 0 12px}
+.week-visual-top .viz-ring-card{border:0;background:transparent;padding:0;margin:0;gap:10px;justify-content:flex-start}
+.week-visual-top .viz-ring{width:78px;height:78px}
+.week-visual-top .viz-ring b{width:58px;height:58px;font-size:18px}
+.week-day-list{display:grid;gap:9px}
+.week-day-row{display:grid;grid-template-columns:55px 1fr 42px;align-items:center;gap:8px;font-size:10px}
+.week-day-row>span{color:#766778;white-space:nowrap}
+.week-day-track{height:8px;border-radius:20px;background:#f1e6ef;overflow:hidden}
+.week-day-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#d7a9c0,#8a5a8c)}
+.week-day-row b{color:#765a79;text-align:left;font-size:10px}
 </style>
 </head>
 <body>
@@ -357,6 +372,7 @@ function decorate(k){const c=$('content');
 
 
  if(k==='daily'){const day=taskDay||localISO(),[yy,mm,dd]=day.split('-').map(Number),wd=new Date(yy,mm-1,dd).getDay(),hs=db.habits.filter(h=>!Array.isArray(h.days)||!h.days.length||h.days.includes(wd)),ts=db.tasks.filter(t=>(t.iso||t.date||'')===day),total=hs.length+ts.length,done=hs.filter(h=>h.entries?.[day.slice(0,7)]?.[dd]==='تمت').length+ts.filter(t=>t.done).length;c.insertAdjacentHTML('afterbegin',visualRing(pct(done,total),'إنجاز اليوم',done+' من '+total+' مهام'))}
+ if(k==='weekly'){const start=db.weekStart||getSaturdayStart(localISO()),days=Array.from({length:7},(_,i)=>{let d=new Date(start+'T12:00:00');d.setDate(d.getDate()+i);return localISO(d)}),names=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],weekTasks=db.tasks.filter(t=>days.includes(t.iso||t.date||'')),done=weekTasks.filter(t=>t.done).length,p=pct(done,weekTasks.length),rows=days.map((d,i)=>{const list=weekTasks.filter(t=>(t.iso||t.date||'')===d),finished=list.filter(t=>t.done).length,ratio=pct(finished,list.length);return '<div class="week-day-row"><span>'+names[i]+'</span><div class="week-day-track"><i style="width:'+ratio+'%"></i></div><b>'+finished+'/'+list.length+'</b></div>'}).join('');c.insertAdjacentHTML('afterbegin','<section class="week-visual"><div class="week-visual-title"><span>صورة إنجاز الأسبوع</span><small>'+weekTasks.length+' مهام مجدولة</small></div><div class="week-visual-top">'+visualRing(p,'إنجاز الأسبوع',done+' من '+weekTasks.length+' مهام')+'</div><div class="week-day-list">'+(weekTasks.length?rows:'<p class="small">أضيفي مهامًا للأسبوع لتظهر المتابعة هنا.</p>')+'</div></section>')}
  if(k==='courses'){const all=db.courses.flatMap(courseLectures),done=all.filter(l=>l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)).length,p=pct(done,all.length);c.insertAdjacentHTML('afterbegin',visualRing(p,'تقدم الكورسات',done+' من '+all.length+' محاضرة'))}
  if(k==='budget'){const total=Number(db.income)||0,sp=spent(),p=pct(sp,total);c.insertAdjacentHTML('afterbegin',visualRing(p,'المصروف من الميزانية',sp.toLocaleString('ar-EG')+' من '+total.toLocaleString('ar-EG')))}
 
