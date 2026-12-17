@@ -47,13 +47,19 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;mar
 .comfort-message{margin:8px auto 12px;max-width:330px;color:#634b69;font-size:15px;line-height:1.9;font-weight:600}
 .comfort-actions{display:flex;justify-content:center;gap:7px}
 .comfort-actions button{font-size:10px!important;min-height:28px!important;padding:4px 9px!important}
-.comfort-reminder{display:flex;align-items:center;gap:6px;flex-wrap:wrap;text-align:right;margin-top:14px;padding-top:12px;border-top:1px solid #eadde5}
-.comfort-reminder>div{flex:1;min-width:120px}
-.comfort-reminder b,.comfort-reminder small{display:block}
-.comfort-reminder b{font-size:11px;color:#765a79}
-.comfort-reminder small{font-size:9px;color:#a0929d;margin-top:3px}
-.comfort-reminder input{width:88px;min-width:0;padding:5px;border:1px solid #e4d3e2;border-radius:8px;background:#fff;color:#765a79}
-.comfort-reminder button{font-size:10px!important;min-height:29px!important;padding:4px 8px!important}
+.comfort-reminder{margin-top:13px;padding-top:10px;border-top:1px solid #eadde5;text-align:right}
+.comfort-reminder>summary{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:12px;background:#fff8fc;color:#765a79;font-size:11px;font-weight:700;list-style:none}
+.comfort-reminder>summary:after{content:"＋";margin-inline-start:auto;color:#a17b9d}
+.comfort-reminder[open]>summary:after{content:"−"}
+.comfort-reminder>summary::-webkit-details-marker{display:none}
+.comfort-reminder>summary small{font-size:9px;color:#a0929d;font-weight:400}
+.comfort-reminder-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 2px 2px}
+.comfort-reminder-controls>div{flex:1;min-width:115px}
+.comfort-reminder-controls b,.comfort-reminder-controls small{display:block}
+.comfort-reminder-controls b{font-size:11px;color:#765a79}
+.comfort-reminder-controls small{font-size:9px;color:#a0929d;margin-top:3px}
+.comfort-reminder-controls input{width:88px;min-width:0;padding:5px;border:1px solid #e4d3e2;border-radius:8px;background:#fff;color:#765a79}
+.comfort-reminder-controls button{font-size:10px!important;min-height:29px!important;padding:4px 8px!important}
 
 /* ركن الراحة */
 .rest-welcome{text-align:center;padding:18px 12px 12px;color:#765a79}
@@ -315,7 +321,7 @@ function homeSummary(){
 
 let comfortIndex=0;
 function comfortDailyItem(){const i=restTodayIndex();const groups=[['رسالة اليوم',restMessages[i%restMessages.length]],['آية تطمّن قلبك',restVerses[i%restVerses.length].text+' · '+restVerses[i%restVerses.length].ref],['ذكر اليوم',restAdhkar[i%restAdhkar.length].text+' · '+restAdhkar[i%restAdhkar.length].ref],['كلمة لقلبك',restHeartWords[i%restHeartWords.length]]];return groups[(i+comfortIndex)%groups.length]}
-function homeComfortCard(){const x=comfortDailyItem();const cfg=readComfortReminder();return '<section class="home-comfort"><div class="comfort-head"><span>🌷 مساحة هدوء</span><small>كلمة ليكي النهارده</small></div><div class="comfort-kind">'+esc(x[0])+'</div><div class="comfort-message">'+esc(x[1])+'</div><div class="comfort-actions"><button class="soft" onclick="nextComfortMessage()">رسالة تانية</button><button class="soft" onclick="saveHomeComfort()">♡ حفظ</button></div><div class="comfort-reminder"><div><b>رسالة لطيفة كل يوم</b><small>'+(cfg.enabled?'التذكير مفعّل · '+esc(cfg.time):'فعّلي إشعارًا يوميًا في الوقت اللي يناسبك')+'</small></div><input id="comfortTime" type="time" value="'+esc(cfg.time)+'" aria-label="موعد الرسالة اليومية"><button class="btn" onclick="enableComfortReminder()">تفعيل</button>'+(cfg.enabled?'<button class="soft" onclick="disableComfortReminder()">إيقاف</button>':'')+'</div></section>'}
+function homeComfortCard(){const x=comfortDailyItem();const cfg=readComfortReminder();return '<section class="home-comfort"><div class="comfort-head"><span>🌷 مساحة هدوء</span><small>كلمة ليكي النهارده</small></div><div class="comfort-kind">'+esc(x[0])+'</div><div class="comfort-message">'+esc(x[1])+'</div><div class="comfort-actions"><button class="soft" onclick="nextComfortMessage()">رسالة تانية</button><button class="soft" onclick="saveHomeComfort()">♡ حفظ</button></div><details class="comfort-reminder"><summary>⚙ إعدادات التذكير <small>'+(cfg.enabled?'مفعّل · '+esc(cfg.time):'غير مفعّل')+'</small></summary><div class="comfort-reminder-controls"><div><b>رسالة لطيفة كل يوم</b><small>اختاري الوقت المناسب ليكي</small></div><input id="comfortTime" type="time" value="'+esc(cfg.time)+'" aria-label="موعد الرسالة اليومية"><button class="btn" onclick="enableComfortReminder()">تفعيل</button>'+(cfg.enabled?'<button class="soft" onclick="disableComfortReminder()">إيقاف</button>':'')+'</div></details></section>'}
 function nextComfortMessage(){comfortIndex=(comfortIndex+1)%4;drawTiles()}
 function saveHomeComfort(){db.restFavorites=Array.isArray(db.restFavorites)?db.restFavorites:[];const x=comfortDailyItem();if(db.restFavorites.some(v=>v.text===x[1])){toast('الرسالة محفوظة بالفعل');return}db.restFavorites.unshift({id:uid(),type:'home',text:x[1],ref:x[0],savedAt:localISO()});save();toast('اتحفظت في المفضلة 🌷')}
 const COMFORT_KEY='khottaty2027_comfort_reminder_v1';
