@@ -169,6 +169,33 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
 
 
 .pin-gate{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#f4e5ee,#e9e1f0);display:flex;align-items:center;justify-content:center;padding:20px}.pin-panel{width:min(420px,100%);background:#fffafd;border:1px solid #fff;border-radius:8px 26px;padding:26px 20px;text-align:center;box-shadow:0 18px 50px #59445f30}.pin-panel h2{color:#674e6d;margin:8px 0}.pin-panel p{color:#948294;font-size:13px;line-height:1.8}.pin-panel input{max-width:240px;margin:8px auto;text-align:center;letter-spacing:8px;font-size:22px}.pin-panel button{margin:8px 4px}
+
+/* أزرار الإجراءات: مقاس أصغر وهادئ في جميع صفحات التطبيق */
+.page button.btn,.page button.soft,.page button.danger,
+.dialog button.btn,.dialog button.soft,.dialog button.danger{
+ padding:6px 9px!important;
+ min-height:32px!important;
+ font-size:11px!important;
+ line-height:1.35;
+ border-radius:9px!important;
+ box-shadow:none;
+}
+.page .item button,.page .parthead button,.page .annual-actions button{
+ min-height:30px!important;
+ padding:5px 8px!important;
+ font-size:10px!important;
+}
+.page .row>.btn,.page .row>.soft,.page .row>.danger{
+ flex:0 1 auto;
+}
+@media(max-width:390px){
+ .page button.btn,.page button.soft,.page button.danger{
+  padding:5px 8px!important;
+  min-height:31px!important;
+  font-size:10px!important;
+ }
+}
+
 </style>
 </head>
 <body>
