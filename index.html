@@ -272,10 +272,10 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
 <section id="backup" class="hidden"><header><button class="soft" onclick="show('index')">الفهرس</button><h2>النسخ الاحتياطي</h2><span></span></header><div class="page">
  <p class="sub">صدّري نسخة من بياناتك أو استعيدي نسخة سابقة.</p><div id="backupStatus" class="backup-status"></div><button class="btn" onclick="backup()">تصدير نسخة احتياطية</button>
  <label class="soft" style="display:inline-block;margin-right:6px">استعادة نسخة<input type="file" accept=".json,application/json" hidden onchange="restore(event)"></label>
- <p class="small">البيانات محفوظة محليًا على هذا المتصفح. احتفظي بنسخة احتياطية دورية.</p>
+ <p class="small">بيانات كل مستخدم محفوظة على جهازه ومتصفحه بشكل مستقل، ولا تنتقل تلقائيًا إلى أجهزة الآخرين. احتفظي بنسخة احتياطية دورية.</p>
  </div></section>
 <section id="settings" class="hidden"><header><button class="soft" onclick="show('index')">الفهرس</button><h2>الإعدادات</h2><span></span></header><div class="page">
- <div class="card"><h3>بيانات الجورنال</h3><p class="sub">خطتي 2027 · وردي بودري ولافندر · تفاصيل زهرية ناعمة</p><button class="soft" onclick="show('backup')">النسخ والاستعادة</button></div>
+ <div class="card"><h3>بيانات الجورنال</h3><p class="sub">خطتي 2027 · وردي بودري ولافندر · تفاصيل زهرية ناعمة</p><p class="small">التطبيق الرسمي وتحديثاته تديرها صاحبة التطبيق فقط. يمكنكِ تعديل بياناتك الشخصية، بينما لا يملك المستخدمون صلاحية تغيير تصميم التطبيق أو وظائفه.</p><button class="soft" onclick="show('backup')">النسخ والاستعادة</button></div>
  <div class="card"><h3>قفل التطبيق</h3><p class="small">تغيير الرقم السري أو إلغاء القفل.</p><div class="row"><input id="manageCurrentPin" type="password" inputmode="numeric" maxlength="6" placeholder="الرقم الحالي"></div><div class="row"><input id="manageNewPin" type="password" inputmode="numeric" maxlength="6" placeholder="رقم جديد (4 إلى 6 أرقام)"><input id="manageConfirmPin" type="password" inputmode="numeric" maxlength="6" placeholder="تأكيد الرقم الجديد"></div><div class="actions"><button class="btn" onclick="changePinFromSettings()">تغيير الرقم السري</button><button class="danger" onclick="removePinFromSettings()">إلغاء الرقم السري</button></div></div>
  <div class="card"><h3>حالة البيانات</h3><p class="small">الحفظ تلقائي على هذا الجهاز والمتصفح، ويعمل دون إنترنت بعد أول فتح كامل.</p><button class="danger" onclick="resetApp()">مسح جميع البيانات</button></div>
  </div></section>
