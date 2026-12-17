@@ -255,6 +255,55 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
 .week-day-track{height:8px;border-radius:20px;background:#f1e6ef;overflow:hidden}
 .week-day-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#d7a9c0,#8a5a8c)}
 .week-day-row b{color:#765a79;text-align:left;font-size:10px}
+
+/* الصفحة الرئيسية: لوحة شخصية دافئة */
+.home-welcome{position:relative;overflow:hidden;margin:5px 0 14px;padding:23px 17px 18px;text-align:center;border:1px solid #ecd7e5;border-radius:7px 25px 7px 25px;background:radial-gradient(circle at 10% 0%,#fff 0,transparent 34%),linear-gradient(135deg,#f9eaf1,#eee5f3 58%,#fff8f4);box-shadow:0 8px 22px #765b7d12}
+.home-welcome:before,.home-welcome:after{content:"❀";position:absolute;color:#bd91b24a;font-size:56px;line-height:1}
+.home-welcome:before{top:-12px;right:7px;transform:rotate(-18deg)}
+.home-welcome:after{bottom:-17px;left:8px;transform:rotate(22deg)}
+.home-welcome-flower{font-size:22px;color:#bd91b2;margin-bottom:5px}
+.home-welcome-kicker{font-size:9px;letter-spacing:2px;color:#a27d9c}
+.home-welcome h3{font-family:Georgia,Tahoma,serif;font-size:22px;font-weight:600;color:#654b6b;margin:9px 0 5px}
+.home-welcome p{font-size:11px;color:#8f7a91;margin:0}
+.home-welcome-line{display:inline-block;margin-top:12px;padding:7px 13px;border-radius:20px;background:#ffffffa8;color:#8c6e8d;font-size:10px}
+.home-dashboard{margin:12px 0;padding:15px;border:1px solid #ead8e7;border-radius:18px;background:linear-gradient(145deg,#fff,#fbf2f8);box-shadow:0 7px 19px #765b7d0c}
+.home-dashboard-heading,.home-section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.home-dashboard-heading>div,.home-section-heading>div{display:flex;flex-direction:column;gap:4px}
+.home-dashboard-heading small,.home-section-heading small{font-size:9px;color:#a18ba1}
+.home-dashboard-heading b,.home-section-heading b{font-size:14px;color:#684e70}
+.home-dashboard-date{font-size:22px}
+.home-dashboard-main{display:flex;align-items:center;gap:15px;padding:14px 2px 10px}
+.home-donut{flex:none;width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#956c99 var(--progress),#eee2ed 0);position:relative}
+.home-donut:before{content:"";position:absolute;inset:8px;border-radius:50%;background:#fffafd}
+.home-donut>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+.home-donut b{font-size:23px;color:#765a79}
+.home-donut small{font-size:9px;color:#a0929d}
+.home-dashboard-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:7px}
+.home-dashboard-copy>b{font-size:13px;color:#684e70}
+.home-dashboard-copy>span{font-size:10px;line-height:1.7;color:#978799}
+.home-dashboard-copy .btn{font-size:10px;padding:7px 11px;min-height:30px}
+.home-mini-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding-top:10px;border-top:1px solid #eee2eb}
+.home-mini-stats>div{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px;border-radius:12px;background:#fff;border:1px solid #f0e5ed}
+.home-mini-stats b{font-size:17px;color:#6c5272}
+.home-mini-stats small{font-size:9px;color:#a0929d}
+.home-priorities{margin:14px 0;padding:14px;border:1px solid #eee0e9;border-radius:17px;background:#fffdfd}
+.home-section-heading{margin-bottom:9px}
+.home-section-heading .soft{font-size:10px;min-height:29px;padding:5px 9px}
+.home-priority{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid #f2eaf0}
+.home-priority>span{color:#bd91b2;font-size:16px}
+.home-priority>b{flex:1;min-width:0;color:#65536a;font-size:11px;font-weight:500;overflow-wrap:anywhere}
+.home-priority small{color:#a0929d;font-size:9px;white-space:nowrap}
+.home-priority-empty{padding:13px 8px;text-align:center;border-top:1px solid #f2eaf0;color:#947e95;font-size:11px;line-height:1.8}
+.home-journey{display:flex;align-items:center;gap:9px;margin:13px 0;padding:12px;border-radius:15px;background:linear-gradient(120deg,#f7f0f7,#fff8f5);border:1px solid #eee0e9}
+.home-journey>span{font-size:23px}
+.home-journey>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.home-journey b{font-size:11px;color:#765a79}
+.home-journey small{font-size:9px;line-height:1.6;color:#9b8b9c}
+.home-journey button{font-size:9px!important;min-height:28px!important;padding:5px 7px!important;white-space:nowrap}
+.home-backup-note{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin:10px 2px 15px;font-size:9px}
+.home-backup-link{border:0;background:none;color:#8a5a8c;text-decoration:underline;font-size:9px;padding:2px;min-height:24px}
+@media(max-width:390px){.home-dashboard{padding:12px}.home-dashboard-main{gap:11px}.home-donut{width:88px;height:88px}.home-donut b{font-size:20px}.home-welcome{padding:20px 13px 16px}.home-welcome h3{font-size:20px}.home-journey{gap:6px}.home-journey small{font-size:8px}}
+
 </style>
 </head>
 <body>
@@ -325,13 +374,21 @@ let current='annual';
 const ICONS={annual:'📅',monthly:'🗓️',weekly:'📆',daily:'✅',routine:'🕰️',goals:'🎯',habits:'🌷',courses:'🎓',quran:'📖',budget:'👛',notes:'📝',rest:'🌷',reports:'📊',backup:'💾'};
 function homeSummary(){
  const today=localISO(),[yy,mm,dd]=today.split('-').map(Number),weekday=new Date(yy,mm-1,dd).getDay();
+ const dateLabel=new Date(today+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const routine=db.habits.filter(h=>!Array.isArray(h.days)||!h.days.length||h.days.includes(weekday));
  const tasks=db.tasks.filter(t=>(t.iso||t.date||'')===today);
  const total=routine.length+tasks.length,done=routine.filter(h=>h.entries?.[today.slice(0,7)]?.[dd]==='تمت').length+tasks.filter(t=>t.done).length;
  const remaining=Math.max(0,total-done),p=pct(done,total);
+ const pending=tasks.filter(t=>!t.done).slice(0,3);
+ const activeGoals=(db.goals||[]).filter(g=>!g.archived).length;
  const last=db.backupLastAt?new Date(db.backupLastAt):null,age=last&&!Number.isNaN(last.getTime())?Math.floor((Date.now()-last.getTime())/86400000):null;
  const backupNote=age===null?'لم تُنشأ نسخة احتياطية بعد.':age>=30?'مرّ '+age+' يومًا على آخر نسخة؛ يُفضّل إنشاء نسخة جديدة.':'آخر نسخة احتياطية منذ '+age+' يوم.';
- return `<section class="home-summary"><div class="home-summary-head"><div><small>ملخص اليوم</small><b>${new Date(today+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}</b></div><span class="home-summary-percent">${p}%</span></div><div class="home-summary-stats"><div><b>${total}</b><small>مطلوبة</small></div><div><b>${done}</b><small>منجزة</small></div><div><b>${remaining}</b><small>متبقية</small></div></div><div class="progress"><i style="width:${p}%"></i></div><div class="home-summary-actions"><button class="btn" onclick="openPage('daily')">افتحي جدول اليوم</button><button class="soft" onclick="show('backup')">النسخ الاحتياطي</button></div><p class="home-backup-note ${age===null||age>=30?'warning':''}">${backupNote}</p></section>${homeComfortCard()}`;
+ const priorities=pending.length?pending.map(t=>'<div class="home-priority"><span>♡</span><b>'+esc(t.name)+'</b><small>'+(t.time?esc(t.time):'مهمة اليوم')+'</small></div>').join(''):'<div class="home-priority-empty">'+(tasks.length?'أحسنتِ! أنهيتِ مهام اليوم 🌷':'ابدئي يومك بإضافة أول مهمة تحبي تنجزيها.')+'</div>';
+ return '<section class="home-welcome"><div class="home-welcome-flower">✿</div><div class="home-welcome-kicker">مساحتك · خطتك · رحلتك</div><h3>أهلًا بيكي في خطتك</h3><p>'+dateLabel+'</p><div class="home-welcome-line">كل خطوة صغيرة بتقرّبك من الحياة اللي بتحلمي بيها</div></section>'+
+ '<section class="home-dashboard"><div class="home-dashboard-heading"><div><small>يومك من هنا بيبدأ</small><b>إنجازك النهارده</b></div><span class="home-dashboard-date">🌷</span></div><div class="home-dashboard-main"><div class="home-donut" style="--progress:'+p*3.6+'deg"><div><b>'+p+'%</b><small>إنجاز اليوم</small></div></div><div class="home-dashboard-copy"><b>'+(done===0?'كل بداية ليها خطوة':remaining===0?'يا سلام! خلصتي المطلوب':'كمّلي على مهلك')+'</b><span>'+(total?('أنجزتِ '+done+' من '+total+' من مهام وعادات اليوم'):'لسه مفيش مهام أو عادات مسجلة لليوم')+'</span><button class="btn" onclick="openPage(\'daily\')">افتحي يومك　←</button></div></div><div class="home-mini-stats"><div><b>'+total+'</b><small>إجمالي المطلوب</small></div><div><b>'+done+'</b><small>تم إنجازه</small></div><div><b>'+remaining+'</b><small>متبقي</small></div></div></section>'+
+ '<section class="home-priorities"><div class="home-section-heading"><div><small>خطوة بخطوة</small><b>أولوياتك النهارده</b></div><button class="soft" onclick="openPage(\'daily\')">عرض الكل</button></div>'+priorities+'</section>'+
+ '<section class="home-journey"><span>🌸</span><div><b>رحلتك مستمرة</b><small>عندك '+activeGoals+' مجالات في خطتك، وكل مجال يستحق خطوة صغيرة منك.</small></div><button class="soft" onclick="openPage(\'annual\')">أهدافي　←</button></section>'+
+ homeComfortCard()+'<p class="home-backup-note '+(age===null||age>=30?'warning':'')+'">💾 '+backupNote+' <button class="home-backup-link" onclick="show(\'backup\')">النسخ الاحتياطي</button></p>';
 }
 
 let comfortIndex=0;
