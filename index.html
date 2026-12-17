@@ -67,6 +67,11 @@ footer{display:none}
 .item select{width:auto;flex:0 1 150px;min-width:110px}.item label{flex:1 1 auto;min-width:3.2em}
 .part{border:1px solid #efdbe8;border-radius:16px;padding:10px 12px;margin:10px 0;background:#fffafd}.parthead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}.parthead button{padding:6px 10px}
 
+/* رسوم متابعة مختصرة داخل الصفحات */
+.viz-ring-card{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;margin:10px 0 14px;border:1px solid #efdce8;border-radius:18px;background:linear-gradient(145deg,#fff,#f9edf4)}
+.viz-ring{width:94px;height:94px;flex:none;margin:0}.viz-ring b{width:70px;height:70px;font-size:20px}.viz-ring-card>div:last-child{display:flex;flex-direction:column;gap:5px}.viz-ring-card strong{color:#59445f;font-size:13px}.viz-ring-card small{color:#9b899b;font-size:10px}
+.viz-bars{padding:8px 12px;margin:8px 0 14px;border:1px solid #eee0e9;border-radius:16px;background:#fff}.viz-bar-row{margin:9px 0}.viz-bar-head{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#655568;margin-bottom:5px}.viz-bar-head b{color:#8a5a8c}
+@media(max-width:360px){.viz-ring{width:82px;height:82px}.viz-ring b{width:62px;height:62px}}
 /* تقارير مرئية ومختصرة */
 .report-overview{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;background:linear-gradient(145deg,#fff,#f9edf4);border:1px solid #efdce8;border-radius:20px;padding:14px;margin:8px 0 16px;text-align:center}
 .report-donut-wrap{display:flex;flex-direction:column;align-items:center;gap:3px}.report-donut{width:118px;height:118px;margin:0 auto 5px}.report-donut b{width:88px;height:88px;font-size:25px}.report-donut-wrap strong{color:#59445f;font-size:13px}.report-donut-wrap small{color:#9b899b;font-size:10px}
@@ -242,10 +247,17 @@ function daySortMinutes(v){const s=String(v||'');if(s.includes('الفجر'))ret
 function setTaskTab(t){taskTab=t;draw('daily')}
 function toggleAddTask(){const c=$('content').querySelector('[data-addform]');c.classList.toggle('hidden')}
 function pct(a,b){return b?Math.round(a/b*100):0}
+function visualRing(p,label,caption){p=Math.max(0,Math.min(100,Number(p)||0));return `<div class="viz-ring-card"><div class="donut viz-ring" style="--p:${p}"><b>${p}%</b></div><div><strong>${esc(label)}</strong><small>${esc(caption||'')}</small></div></div>`}
+function visualBars(items){if(!items.length)return '';return `<div class="viz-bars">${items.map(x=>{let p=Math.max(0,Math.min(100,Number(x.value)||0));return `<div class="viz-bar-row"><div class="viz-bar-head"><span>${esc(x.label)}</span><b>${p}%</b></div><div class="report-track"><i style="width:${p}%"></i></div></div>`}).join('')}</div>`}
 const _draw=draw;draw=function(k){_draw(k);decorate(k)};
 
 function decorate(k){const c=$('content');
- if(k==='goals'){const gs=db.goals.filter(g=>!g.archived),p=gs.length?Math.round(gs.reduce((a,g)=>a+progressGoal(g),0)/gs.length):0;c.insertAdjacentHTML('afterbegin',`<div class="hero"><span class="big">🏆</span><div style="flex:1"><b>أهداف 2027</b><small>معاً نحو حياة أجمل · ${p}% إنجاز عام</small><div class="progress"><i style="width:${p}%"></i></div></div></div>`)}
+ if(k==='goals'){const gs=db.goals.filter(g=>!g.archived),p=gs.length?Math.round(gs.reduce((a,g)=>a+progressGoal(g),0)/gs.length):0;c.insertAdjacentHTML('afterbegin',`<div class="hero"><span class="big">🏆</span><div style="flex:1"><b>أهداف 2027</b><small>إنجاز عام</small><div class="progress"><i style="width:${p}%"></i></div></div></div>${visualRing(p,'تقدم الأهداف',gs.length+' أهداف نشطة')}${visualBars(gs.map(g=>({label:g.name,value:progressGoal(g)}))) }`)}
+
+
+ if(k==='daily'){const day=taskDay||localISO(),[yy,mm,dd]=day.split('-').map(Number),wd=new Date(yy,mm-1,dd).getDay(),hs=db.habits.filter(h=>!Array.isArray(h.days)||!h.days.length||h.days.includes(wd)),ts=db.tasks.filter(t=>(t.iso||t.date||'')===day),total=hs.length+ts.length,done=hs.filter(h=>h.entries?.[day.slice(0,7)]?.[dd]==='تمت').length+ts.filter(t=>t.done).length;c.insertAdjacentHTML('afterbegin',visualRing(pct(done,total),'إنجاز اليوم',done+' من '+total+' مهام'))}
+ if(k==='courses'){const all=db.courses.flatMap(courseLectures),done=all.filter(l=>l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)).length,p=pct(done,all.length);c.insertAdjacentHTML('afterbegin',visualRing(p,'تقدم الكورسات',done+' من '+all.length+' محاضرة'))}
+ if(k==='budget'){const total=Number(db.income)||0,sp=spent(),p=pct(sp,total);c.insertAdjacentHTML('afterbegin',visualRing(p,'المصروف من الميزانية',sp.toLocaleString('ar-EG')+' من '+total.toLocaleString('ar-EG')))}
 
  if(k==='monthly'){c.querySelectorAll('table button.soft').forEach(b=>{const m={'✓':'hd','×':'hn','–':'hs'}[b.textContent.trim()];if(m)b.classList.add(m)});const[y,m0]=db.habitMonth.split('-').map(Number),days=new Date(y,m0,0).getDate();let dn=0,el=0;db.habits.filter(h=>h.trackMonthly!==false).forEach(h=>{for(let d=1;d<=days;d++){if(Array.isArray(h.days)&&h.days.length&&!h.days.includes(new Date(y,m0-1,d).getDay()))continue;const v=h.entries?.[db.habitMonth]?.[d]||'';if(v==='تخطي')continue;el++;if(v==='تمت')dn++}});const p=pct(dn,el);c.insertAdjacentHTML('afterbegin',`<div class="card" style="text-align:center"><h3>نسبة الإنجاز لهذا الشهر</h3><div class="donut" style="--p:${p}"><b>${p}%</b></div></div>`)}
  if(k==='budget'){const sp=spent();c.insertAdjacentHTML('afterbegin',`<div class="hero"><span class="big">👛</span><div style="flex:1"><small>رصيدك المتاح هذا الشهر</small><b>${(db.income||0)-sp}</b><small>الادخار التراكمي: ${db.savings||0}</small></div></div>`)}
