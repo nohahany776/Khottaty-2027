@@ -325,6 +325,13 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
 .planner-assist-copy{flex:1;min-width:0}.planner-assist-copy b,.planner-assist-copy small{display:block}.planner-assist-copy b{font-size:12px;color:#674e6d}.planner-assist-copy small{font-size:10px;color:#9a899b;line-height:1.6;margin-top:3px}.planner-assist-home button{font-size:10px!important;padding:7px 10px!important;white-space:nowrap}
 .planner-assist-summary{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.planner-assist-summary span{flex:1;min-width:110px;padding:9px;border-radius:12px;background:#f7eff6;color:#765a79;text-align:center;font-size:11px}
 .planner-assist-task{display:flex;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid #f0e8f0}.planner-assist-number{width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:50%;background:#eee2ef;color:#765a79;font-size:11px;font-weight:700}.planner-assist-task>div{flex:1;min-width:0}.planner-assist-task b,.planner-assist-task small{display:block}.planner-assist-task b{font-size:12px;color:#59445f;overflow-wrap:anywhere}.planner-assist-task small{font-size:10px;color:#a0929d;margin-top:4px}.planner-assist-task button{font-size:10px!important;padding:6px 9px!important}.planner-assist-empty{padding:18px 12px;text-align:center;color:#806b83;background:#fbf5f9;border-radius:14px;font-size:12px;line-height:1.8}.planner-assist-note{padding:10px 12px;margin:12px 0 4px;border-radius:12px;background:#f8f2f7;color:#806b83;font-size:11px;line-height:1.8}
+
+/* ذاكرة الإنجازات */
+.achievement-memory{margin:15px 0;padding:15px;border:1px solid #ead9e7;border-radius:9px 20px 9px 20px;background:linear-gradient(145deg,#fffafd,#f7eff8);box-shadow:0 5px 16px #765b7d0d}
+.achievement-memory-head{display:flex;align-items:center;justify-content:space-between;color:#765a79}.achievement-memory-head b,.achievement-memory-head small{display:block}.achievement-memory-head b{font-size:14px;margin-top:3px}.achievement-memory-head small{font-size:10px;color:#a0929d}.achievement-memory-head>span{font-size:24px}
+.achievement-memory-count{display:flex;align-items:baseline;gap:8px;margin:12px 0;padding:10px 12px;border-radius:13px;background:#fff;color:#765a79}.achievement-memory-count b{font-size:25px}.achievement-memory-count small{font-size:11px;color:#a0929d}
+.achievement-memory-list>div{display:flex;align-items:center;gap:9px;padding:8px 2px;border-top:1px solid #f0e5ed}.achievement-memory-list>div>span{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:#f3e7f0;color:#8a5a8c}.achievement-memory-list b,.achievement-memory-list small{display:block}.achievement-memory-list b{font-size:11px;color:#655568}.achievement-memory-list small{font-size:9px;color:#a0929d;margin-top:3px}.achievement-memory-empty{font-size:11px;color:#a0929d;text-align:center;padding:8px}
+.achievement-memory-more{margin-top:8px;border-top:1px solid #eadde5;padding-top:9px}.achievement-memory-more>summary{font-size:10px;color:#8a5a8c;font-weight:700}.achievement-memory-more p{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #f1e8ef;padding:7px 0;font-size:10px}.achievement-memory-more p small{color:#a0929d;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -428,6 +435,19 @@ function openGentleDayMode(){
  const content=t?'<div class="gentle-task"><small>لو هتعملي حاجة واحدة بس</small><b>'+esc(t.name)+'</b><span>'+planningTaskReason(t,d.today)+(t.time?' · '+esc(t.time):'')+'</span><button class="btn" onclick="taskModal('+t.index+')">افتحي المهمة</button></div>':'<div class="gentle-empty">مفيش مهمة ضرورية مستحقة دلوقتي. اسمحي لنفسك بالراحة، ومش لازم تضيفي حاجة جديدة.</div>';
  $('modalRoot').innerHTML='<div class="modal" onclick="if(event.target===this)$(&quot;modalRoot&quot;).innerHTML=\'\'"><div class="dialog gentle-day-dialog"><div class="gentle-mark">🌿</div><h3>وضع اليوم الهادئ</h3><p class="sub">النهارده مش مطلوب منك تعملي كل حاجة. اختاري خطوة واحدة مناسبة لطاقتك، والباقي يفضل في خطتك زي ما هو.</p>'+content+'<p class="planner-assist-note">مش هنحذف أو نأجل أي مهمة تلقائيًا. خدي اليوم على قد طاقتك.</p><div class="actions"><button class="soft" onclick="openPlanningAssistant()">رجوع للمساعد</button><button class="btn" onclick="$(&quot;modalRoot&quot;).innerHTML=\'\'">تمام</button></div></div></div>';
 }
+function recordAchievement(type,title){
+ db.achievementMemory=Array.isArray(db.achievementMemory)?db.achievementMemory:[];
+ const clean=String(title||'إنجاز').trim();if(!clean)return;
+ const today=localISO();
+ if(db.achievementMemory.some(x=>x.type===type&&x.title===clean&&x.date===today))return;
+ db.achievementMemory.unshift({id:uid(),type,title:clean,date:today,at:new Date().toISOString()});
+ db.achievementMemory=db.achievementMemory.slice(0,200);
+}
+function achievementMemoryCard(){
+ const log=Array.isArray(db.achievementMemory)?db.achievementMemory:[];
+ const doneTasks=db.tasks.filter(t=>t.done).length,recent=log.slice(0,4);
+ return '<section class="achievement-memory"><div class="achievement-memory-head"><div><small>خطواتك تستحق التقدير</small><b>ذاكرة إنجازاتك ✨</b></div><span>🌷</span></div><div class="achievement-memory-count"><b>'+doneTasks+'</b><small>مهمة مكتملة في خطتك</small></div>'+(recent.length?'<div class="achievement-memory-list">'+recent.map(x=>'<div><span>'+(x.type==='عادة'?'♡':x.type==='كورس'?'✦':'✓')+'</span><div><b>'+esc(x.title)+'</b><small>'+esc(x.type)+' · '+esc(x.date)+'</small></div></div>').join('')+'</div>':'<p class="achievement-memory-empty">كل إنجاز جديد هيتسجل هنا، حتى لو كان خطوة صغيرة.</p>')+'<details class="achievement-memory-more"><summary>عرض سجل إنجازاتي ('+log.length+')</summary><div>'+(log.length?log.map(x=>'<p><b>'+esc(x.title)+'</b><small>'+esc(x.type)+' · '+esc(x.date)+'</small></p>').join(''):'<p class="small">لسه بتبدأ رحلتك، وأول إنجاز هتسجليه هيظهر هنا.</p>')+'</div></details></section>';
+}
 function homeSummary(){
  const today=localISO(),[yy,mm,dd]=today.split('-').map(Number),weekday=new Date(yy,mm-1,dd).getDay();
  const dateLabel=new Date(today+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -445,7 +465,7 @@ function homeSummary(){
  '<section class="home-priorities"><div class="home-section-heading"><div><small>خطوة بخطوة</small><b>أولوياتك النهارده</b></div><button class="soft" onclick="openPage(\'daily\')">عرض الكل</button></div>'+priorities+'</section>'+
   '<section class="planner-assist-home"><div class="planner-assist-icon">✦</div><div class="planner-assist-copy"><b>مساعد التخطيط</b><small>يساعدك تختاري الأهم وتخففي زحمة المهام.</small></div><button class="soft" onclick="openPlanningAssistant()">رتّبي يومي</button></section>'+
  '<section class="home-journey"><span>🌸</span><div><b>رحلتك مستمرة</b><small>عندك '+activeGoals+' مجالات في خطتك، وكل مجال يستحق خطوة صغيرة منك.</small></div><button class="soft" onclick="openPage(\'annual\')">أهدافي　←</button></section>'+
- homeComfortCard()+'<p class="home-backup-note '+(age===null||age>=30?'warning':'')+'">💾 '+backupNote+' <button class="home-backup-link" onclick="show(\'backup\')">النسخ الاحتياطي</button></p>';
+ achievementMemoryCard()+homeComfortCard()+'<p class="home-backup-note '+(age===null||age>=30?'warning':'')+'">💾 '+backupNote+' <button class="home-backup-link" onclick="show(\'backup\')">النسخ الاحتياطي</button></p>';
 }
 
 let comfortIndex=0;
@@ -613,7 +633,7 @@ function addTask(){
  }
  save();draw('daily');toast('تمت إضافة المهمة');
 }
-function toggleTask(i,v){db.tasks[i].done=v;save();draw('daily')}
+function toggleTask(i,v){const t=db.tasks[i];if(!t)return;t.done=!!v;if(v)recordAchievement('مهمة',t.name);save();draw('daily')}
 function taskModal(i){
  let t=db.tasks[i];if(!t)return;
  $('modalRoot').innerHTML=`<div class="modal"><div class="dialog"><h3>${esc(t.name)}</h3><p class="sub">تاريخ المهمة: ${esc(t.iso||t.date)} · الأصل محفوظ ولا يتغير عند التأجيل.</p>
@@ -652,7 +672,7 @@ function setHabitTracking(i,v){const h=db.habits[i];if(!h)return;h.trackMonthly=
 function setHabitDays(i){let names=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],h=db.habits[i],current=(h.days||[0,1,2,3,4,5,6]).join(',');let v=prompt('اكتبي أرقام الأيام مفصولة بفواصل: 0 الأحد، 1 الإثنين، 2 الثلاثاء، 3 الأربعاء، 4 الخميس، 5 الجمعة، 6 السبت',current);if(v===null)return;let a=[...new Set(v.split(',').map(x=>Number(x.trim())).filter(x=>Number.isInteger(x)&&x>=0&&x<=6))];if(!a.length){toast('اختاري يومًا واحدًا على الأقل');return}h.days=a;save();draw('monthly')}
 function startNewHabitMonth(){let d=new Date(db.habitMonth+'-01T12:00:00');d.setMonth(d.getMonth()+1);let next=localMonth(d);if(!confirm('بدء شهر '+next+' بنفس قائمة العادات مع سجل فارغ؟'))return;db.habitMonth=next;db.habits.forEach(h=>{h.entries=h.entries||{};h.entries[next]={}});save();draw('monthly')}
 function editHabitTime(i){const h=db.habits[i];if(!h)return;const t=prompt('وقت العادة (مثال 08:00)',h.time||'');if(t===null)return;h.time=t.trim();save();draw(current==='daily'?'daily':'monthly')}
-function toggleDailyHabit(i,v){const h=db.habits[i];if(!h)return;const day=taskDay||localISO(),period=day.slice(0,7),d=Number(day.slice(8,10));h.entries=h.entries||{};h.entries[period]=h.entries[period]||{};h.entries[period][d]=v?'تمت':'';save();draw('daily')}
+function toggleDailyHabit(i,v){const h=db.habits[i];if(!h)return;const day=taskDay||localISO(),period=day.slice(0,7),d=Number(day.slice(8,10));h.entries=h.entries||{};h.entries[period]=h.entries[period]||{};h.entries[period][d]=v?'تمت':'';if(v)recordAchievement('عادة',h.name);save();draw('daily')}
 function cycleHabit(i,d){let h=db.habits[i];h.entries=h.entries||{};h.entries[db.habitMonth]=h.entries[db.habitMonth]||{};let a=h.entries[db.habitMonth][d]||'';h.entries[db.habitMonth][d]=!a?'تمت':a==='تمت'?'لم تتم':a==='لم تتم'?'تخطي':'';save();draw('monthly')}
 function changeHabitMonth(v){if(v){db.habitMonth=v;save();draw('monthly')}}
 function saveHabitMonth(){let [y,m]=db.habitMonth.split('-').map(Number),days=new Date(y,m,0).getDate();let a=db.habits.filter(h=>h.trackMonthly!==false).map(h=>{let vals=h.entries?.[db.habitMonth]||{},scheduled=Array.from({length:days},(_,d)=>d+1).filter(day=>!Array.isArray(h.days)||!h.days.length||h.days.includes(new Date(y,m-1,day).getDay())),done=scheduled.filter(day=>vals[day]==='تمت').length,missed=scheduled.filter(day=>vals[day]==='لم تتم').length,skipped=scheduled.filter(day=>vals[day]==='تخطي').length,unrecorded=scheduled.length-done-missed-skipped,total=done+missed,p=total?Math.round(done/total*100):0;return {name:h.name,done,missed,skipped,unrecorded,total,percent:p,rating:p>=90?'ممتازة':p>=75?'جيدة':'تحتاج تحسين'}});db.habitHistory[db.habitMonth]=a;save();toast('تم حفظ تقييم الشهر')}
@@ -690,7 +710,7 @@ function deleteCourse(i){const c=db.courses[i];if(!c)return;if(!confirm('حذف 
 
 function courseLectures(c){return (c.parts||[]).flatMap(p=>p.lectures)}
 function lecStats(ls){const done=ls.filter(l=>l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)).length;return `المحاضرات المكتملة ${done}/${ls.length}`}
-function setLec(i,j,k,checked){const l=db.courses[i].parts[j].lectures[k];l.done=!!checked;l.status=checked?'تمت المشاهدة':'لم تبدأ';save();draw('courses')}
+function setLec(i,j,k,checked){const l=db.courses[i].parts[j].lectures[k];l.done=!!checked;l.status=checked?'تمت المشاهدة':'لم تبدأ';if(checked)recordAchievement('كورس',db.courses[i].name+' · '+l.name);save();draw('courses')}
 function addPart(i){const c=db.courses[i],name=(prompt('اسم الجزء؟','الجزء '+(c.parts.length+1))||'').trim();if(!name)return;const n=Math.min(Math.max(parseInt(prompt('عدد المحاضرات في هذا الجزء؟','0'))||0,0),100);c.parts.push({id:uid(),name,lectures:Array.from({length:n},(_,k)=>({name:'محاضرة '+(k+1),status:'لم تبدأ'}))});save();draw('courses')}
 function renamePart(i,j){const p=db.courses[i].parts[j],n=(prompt('اسم الجزء',p.name)||'').trim();if(n){p.name=n;save();draw('courses')}}
 function deletePart(i,j){const p=db.courses[i].parts[j];if(confirm('حذف «'+p.name+'» وكل محاضراته؟')){db.courses[i].parts.splice(j,1);save();draw('courses')}}
@@ -719,7 +739,7 @@ function addWeeklyGoal(){let n=val('weeklyGoalName');if(!n)return;db.weeklyGoals
 function editWeeklyGoal(id){let g=db.weeklyGoals.find(x=>x.id===id);if(!g)return;let n=prompt('تعديل هدف الأسبوع',g.name);if(n&&n.trim()){g.name=n.trim();save();draw('weekly')}}
 function deleteWeeklyGoal(id){let g=db.weeklyGoals.find(x=>x.id===id);if(!g||!confirm('حذف هدف الأسبوع؟ ستظل المهام موجودة لكن بدون ربط به.'))return;db.weeklyGoals=db.weeklyGoals.filter(x=>x.id!==id);db.tasks.forEach(t=>{if(t.weeklyGoalId===id)t.weeklyGoalId=''});save();draw('weekly')}
 function addWeeklyTask(){let name=val('weeklyTaskName'),iso=$('weeklyTaskDay').value;if(!name||!iso)return;db.tasks.push({id:uid(),name,done:false,iso,date:iso,category:'عام',priority:'عادية',time:$('weeklyTaskTime').value||'',duration:0,goalId:'',subGoalId:'',planItemId:'',weeklyGoalId:$('weeklyTaskGoal').value||'',subtasks:[],postpones:[]});save();draw('weekly');toast('أضيفت المهمة لليوم المحدد')}
-function toggleWeeklyTask(i,v){if(!db.tasks[i])return;db.tasks[i].done=!!v;save();draw('weekly')}
+function toggleWeeklyTask(i,v){if(!db.tasks[i])return;db.tasks[i].done=!!v;if(v)recordAchievement('مهمة',db.tasks[i].name);save();draw('weekly')}
 function deleteWeeklyTask(i){if(!db.tasks[i]||!confirm('حذف المهمة؟'))return;db.tasks.splice(i,1);save();draw('weekly')}
 function weekKey(){let d=new Date(),one=new Date(d.getFullYear(),0,1),week=Math.ceil((((d-one)/86400000)+one.getDay()+1)/7);return d.getFullYear()+'-W'+String(week).padStart(2,'0')}
 function backup(){try{db.backupLastAt=new Date().toISOString();save();updateBackupStatus();drawTiles();const json=JSON.stringify(db,null,2);if(window.KhottatyNative&&typeof window.KhottatyNative.exportBackup==='function'){window.KhottatyNative.exportBackup(json);toast('اختاري مكان حفظ النسخة الاحتياطية')}else{let blob=new Blob([json],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='khottaty-2027-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('تم تجهيز النسخة الاحتياطية')}}catch(error){toast('تعذر إنشاء النسخة الاحتياطية')}}
