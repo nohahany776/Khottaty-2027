@@ -304,6 +304,13 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
 .home-backup-link{border:0;background:none;color:#8a5a8c;text-decoration:underline;font-size:9px;padding:2px;min-height:24px}
 @media(max-width:390px){.home-dashboard{padding:12px}.home-dashboard-main{gap:11px}.home-donut{width:88px;height:88px}.home-donut b{font-size:20px}.home-welcome{padding:20px 13px 16px}.home-welcome h3{font-size:20px}.home-journey{gap:6px}.home-journey small{font-size:8px}}
 
+
+/* مساعد التخطيط */
+.planner-assist-home{display:flex;align-items:center;gap:10px;margin:14px 0;padding:13px;border:1px solid #ead9e7;border-radius:17px;background:linear-gradient(130deg,#fffafd,#f3edf7);box-shadow:0 5px 15px #765b7d0b}
+.planner-assist-icon{width:39px;height:39px;flex:none;display:grid;place-items:center;border-radius:14px;background:#eaddec;color:#805b85;font-size:23px}
+.planner-assist-copy{flex:1;min-width:0}.planner-assist-copy b,.planner-assist-copy small{display:block}.planner-assist-copy b{font-size:12px;color:#674e6d}.planner-assist-copy small{font-size:10px;color:#9a899b;line-height:1.6;margin-top:3px}.planner-assist-home button{font-size:10px!important;padding:7px 10px!important;white-space:nowrap}
+.planner-assist-summary{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.planner-assist-summary span{flex:1;min-width:110px;padding:9px;border-radius:12px;background:#f7eff6;color:#765a79;text-align:center;font-size:11px}
+.planner-assist-task{display:flex;align-items:center;gap:9px;padding:11px 2px;border-bottom:1px solid #f0e8f0}.planner-assist-number{width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:50%;background:#eee2ef;color:#765a79;font-size:11px;font-weight:700}.planner-assist-task>div{flex:1;min-width:0}.planner-assist-task b,.planner-assist-task small{display:block}.planner-assist-task b{font-size:12px;color:#59445f;overflow-wrap:anywhere}.planner-assist-task small{font-size:10px;color:#a0929d;margin-top:4px}.planner-assist-task button{font-size:10px!important;padding:6px 9px!important}.planner-assist-empty{padding:18px 12px;text-align:center;color:#806b83;background:#fbf5f9;border-radius:14px;font-size:12px;line-height:1.8}.planner-assist-note{padding:10px 12px;margin:12px 0 4px;border-radius:12px;background:#f8f2f7;color:#806b83;font-size:11px;line-height:1.8}
 </style>
 </head>
 <body>
@@ -372,6 +379,27 @@ renderPinGate();
 let current='annual';
 
 const ICONS={annual:'📅',monthly:'🗓️',weekly:'📆',daily:'✅',routine:'🕰️',goals:'🎯',habits:'🌷',courses:'🎓',quran:'📖',budget:'👛',notes:'📝',rest:'🌷',reports:'📊',backup:'💾'};
+function planningAssistantData(){
+ const today=localISO();
+ const pending=db.tasks.map((t,index)=>({...t,index,taskDate:t.iso||t.date||today})).filter(t=>!t.done&&t.taskDate<=today);
+ const score=t=>{const priority=t.priority==='عاجلة'?30:t.priority==='مهمة'?20:10;const late=Math.max(0,Math.min(10,Math.floor((Date.parse(today+'T12:00:00')-Date.parse(t.taskDate+'T12:00:00'))/86400000)));return priority+late};
+ pending.sort((a,b)=>score(b)-score(a)||a.taskDate.localeCompare(b.taskDate));
+ return {today,pending,top:pending.slice(0,3),overdue:pending.filter(t=>t.taskDate<today).length,todayCount:pending.filter(t=>t.taskDate===today).length};
+}
+function planningTaskReason(t,today){
+ const late=Math.max(0,Math.floor((Date.parse(today+'T12:00:00')-Date.parse(t.taskDate+'T12:00:00'))/86400000));
+ if(t.priority==='عاجلة'&&late)return 'عاجلة ومتأخرة';
+ if(t.priority==='عاجلة')return 'أولوية عاجلة';
+ if(late)return 'متأخرة '+late+' يوم';
+ if(t.priority==='مهمة')return 'مهمة ومحددة لليوم';
+ return 'محددة لليوم';
+}
+function openPlanningAssistant(){
+ const d=planningAssistantData();
+ const body=d.top.length?'<div class="planner-assist-list">'+d.top.map((t,i)=>'<div class="planner-assist-task"><span class="planner-assist-number">'+(i+1)+'</span><div><b>'+esc(t.name)+'</b><small>'+planningTaskReason(t,d.today)+(t.time?' · '+esc(t.time):'')+'</small></div><button class="soft" onclick="taskModal('+t.index+')">فتح</button></div>').join('')+'</div>':'<div class="planner-assist-empty">مفيش مهام متأخرة أو مستحقة النهارده. خدي وقتك، أو جهزي خطوة لبكرة 🌷</div>';
+ const note=d.pending.length>3?'عندك '+d.pending.length+' مهام مستحقة أو متأخرة. ابدئي بالثلاثة دول، ومش مطلوب تخلصي كل حاجة مرة واحدة.':d.pending.length?'دي أولويات مقترحة حسب الأهمية والتأخير. اختاري واحدة وابدئي بيها، وبعدها انتقلي للي بعدها.':'يومك هادي من ناحية المهام المسجلة.';
+ $('modalRoot').innerHTML='<div class="modal" onclick="if(event.target===this)$(&quot;modalRoot&quot;).innerHTML=\'\'"><div class="dialog"><h3>✦ مساعد التخطيط</h3><p class="sub">رتبت المهام المستحقة حسب الأولوية ومدة التأخير. دي اقتراحات فقط، ومش هغيّر أي مهمة من غير اختيارك.</p><div class="planner-assist-summary"><span>📌 '+d.todayCount+' مهام لليوم</span><span>⏳ '+d.overdue+' مهام متأخرة</span></div>'+body+'<p class="planner-assist-note">'+note+'</p><div class="actions"><button class="soft" onclick="$(&quot;modalRoot&quot;).innerHTML=\'\'">تمام</button><button class="btn" onclick="$(&quot;modalRoot&quot;).innerHTML=\'\';openPage(\'daily\')">عرض يومي</button></div></div></div>';
+}
 function homeSummary(){
  const today=localISO(),[yy,mm,dd]=today.split('-').map(Number),weekday=new Date(yy,mm-1,dd).getDay();
  const dateLabel=new Date(today+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -387,6 +415,7 @@ function homeSummary(){
  return '<section class="home-welcome"><div class="home-welcome-flower">✿</div><div class="home-welcome-kicker">مساحتك · خطتك · رحلتك</div><h3>أهلًا بيكي في خطتك</h3><p>'+dateLabel+'</p><div class="home-welcome-line">كل خطوة صغيرة بتقرّبك من الحياة اللي بتحلمي بيها</div></section>'+
  '<section class="home-dashboard"><div class="home-dashboard-heading"><div><small>يومك من هنا بيبدأ</small><b>إنجازك النهارده</b></div><span class="home-dashboard-date">🌷</span></div><div class="home-dashboard-main"><div class="home-donut" style="--progress:'+p*3.6+'deg"><div><b>'+p+'%</b><small>إنجاز اليوم</small></div></div><div class="home-dashboard-copy"><b>'+(done===0?'كل بداية ليها خطوة':remaining===0?'يا سلام! خلصتي المطلوب':'كمّلي على مهلك')+'</b><span>'+(total?('أنجزتِ '+done+' من '+total+' من مهام وعادات اليوم'):'لسه مفيش مهام أو عادات مسجلة لليوم')+'</span><button class="btn" onclick="openPage(\'daily\')">افتحي يومك　←</button></div></div><div class="home-mini-stats"><div><b>'+total+'</b><small>إجمالي المطلوب</small></div><div><b>'+done+'</b><small>تم إنجازه</small></div><div><b>'+remaining+'</b><small>متبقي</small></div></div></section>'+
  '<section class="home-priorities"><div class="home-section-heading"><div><small>خطوة بخطوة</small><b>أولوياتك النهارده</b></div><button class="soft" onclick="openPage(\'daily\')">عرض الكل</button></div>'+priorities+'</section>'+
+  '<section class="planner-assist-home"><div class="planner-assist-icon">✦</div><div class="planner-assist-copy"><b>مساعد التخطيط</b><small>يساعدك تختاري الأهم وتخففي زحمة المهام.</small></div><button class="soft" onclick="openPlanningAssistant()">رتّبي يومي</button></section>'+
  '<section class="home-journey"><span>🌸</span><div><b>رحلتك مستمرة</b><small>عندك '+activeGoals+' مجالات في خطتك، وكل مجال يستحق خطوة صغيرة منك.</small></div><button class="soft" onclick="openPage(\'annual\')">أهدافي　←</button></section>'+
  homeComfortCard()+'<p class="home-backup-note '+(age===null||age>=30?'warning':'')+'">💾 '+backupNote+' <button class="home-backup-link" onclick="show(\'backup\')">النسخ الاحتياطي</button></p>';
 }
