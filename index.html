@@ -256,6 +256,13 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
 .week-day-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#d7a9c0,#8a5a8c)}
 .week-day-row b{color:#765a79;text-align:left;font-size:10px}
 
+/* مراجعة أسبوعية هادئة وقابلة للطي */
+.weekly-review>summary{display:flex;align-items:center;gap:8px;color:#765a79;font-size:13px;list-style:none}
+.weekly-review>summary:after{content:"＋";margin-inline-start:auto;color:#a17b9d}
+.weekly-review[open]>summary:after{content:"−"}
+.weekly-review>summary::-webkit-details-marker{display:none}
+.weekly-review label{display:block;margin:12px 0 5px;color:#8b778c}
+.weekly-review textarea{font-size:12px;min-height:58px}
 /* الصفحة الرئيسية: لوحة شخصية دافئة */
 .home-welcome{position:relative;overflow:hidden;margin:5px 0 14px;padding:23px 17px 18px;text-align:center;border:1px solid #ecd7e5;border-radius:7px 25px 7px 25px;background:radial-gradient(circle at 10% 0%,#fff 0,transparent 34%),linear-gradient(135deg,#f9eaf1,#eee5f3 58%,#fff8f4);box-shadow:0 8px 22px #765b7d12}
 .home-welcome:before,.home-welcome:after{content:"❀";position:absolute;color:#bd91b24a;font-size:56px;line-height:1}
@@ -379,6 +386,15 @@ renderPinGate();
 let current='annual';
 
 const ICONS={annual:'📅',monthly:'🗓️',weekly:'📆',daily:'✅',routine:'🕰️',goals:'🎯',habits:'🌷',courses:'🎓',quran:'📖',budget:'👛',notes:'📝',rest:'🌷',reports:'📊',backup:'💾'};
+function weeklyReviewForm(start){
+ const r=(db.weeklyReviews||{})[start]||{};
+ return '<details class="card weekly-review"><summary><b>مراجعة الأسبوع</b><span class="small">'+(r.savedAt?'محفوظة':'اختيارية · وقت ما تحبي')+'</span></summary><div class="detailsbody"><p class="small">مراجعة بسيطة تساعدك تفهمي أسبوعك، من غير درجات أو ضغط.</p><label class="small" for="reviewWins">إيه اللي مشي كويس الأسبوع ده؟</label><textarea id="reviewWins" rows="2" placeholder="حتى لو إنجاز صغير…">'+esc(r.wins||'')+'</textarea><label class="small" for="reviewCarry">إيه اللي محتاج يتأجل أو يتاخد بهدوء؟</label><textarea id="reviewCarry" rows="2" placeholder="اكتبي اللي محتاج مساحة أو وقت…">'+esc(r.carry||'')+'</textarea><label class="small" for="reviewNext">إيه أهم حاجة تحبي تركزي عليها الأسبوع الجاي؟</label><textarea id="reviewNext" rows="2" placeholder="اختاري حاجة واحدة…">'+esc(r.next||'')+'</textarea><div class="actions"><button class="btn" onclick="saveWeeklyReview(\''+start+'\')">حفظ المراجعة</button></div></div></details>';
+}
+function saveWeeklyReview(start){
+ db.weeklyReviews=db.weeklyReviews||{};
+ db.weeklyReviews[start]={wins:$('reviewWins').value.trim(),carry:$('reviewCarry').value.trim(),next:$('reviewNext').value.trim(),savedAt:new Date().toISOString()};
+ save();draw('weekly');toast('اتحفظت مراجعة الأسبوع 🌷');
+}
 function planningAssistantData(){
  const today=localISO();
  const pending=db.tasks.map((t,index)=>({...t,index,taskDate:t.iso||t.date||today})).filter(t=>!t.done&&t.taskDate<=today);
@@ -511,6 +527,7 @@ function draw(k){let c=$('content');
  ${goals.map(g=>{let ts=weekTasks.filter(t=>t.weeklyGoalId===g.id),done=ts.filter(t=>t.done).length;return `<div class="item"><label><b>${esc(g.name)}</b><div class="small">${done} من ${ts.length} مهام مرتبطة مكتملة</div></label><button class="soft" onclick="editWeeklyGoal('${g.id}')">تعديل</button><button class="danger" onclick="deleteWeeklyGoal('${g.id}')">حذف</button></div>`}).join('')||'<p class="small">لم تضيفي أهدافًا لهذا الأسبوع بعد.</p>'}</div>
  <div class="card"><h3>توزيع المهام على الأيام</h3><input id="weeklyTaskName" placeholder="اسم المهمة"><div class="row"><select id="weeklyTaskDay">${days.map((d,i)=>`<option value="${d}">${['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'][i]} · ${d}</option>`).join('')}</select><input id="weeklyTaskTime" type="time"></div><div class="row"><select id="weeklyTaskGoal"><option value="">بدون ربط بهدف أسبوعي</option>${goals.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div><button class="btn" onclick="addWeeklyTask()">إضافة المهمة لليوم المحدد</button></div>
  ${days.map((d,i)=>{let ts=weekTasks.filter(t=>(t.iso||t.date)===d);return `<div class="card"><h3>${['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'][i]} · ${d}</h3>${ts.map(t=>`<div class="item"><input type="checkbox" ${t.done?'checked':''} onchange="toggleWeeklyTask(${t.index},this.checked)"><label class="${t.done?'done':''}">${esc(t.time||'بدون موعد')} · ${esc(t.name)}<div class="small">${t.weeklyGoalId?esc(goals.find(g=>g.id===t.weeklyGoalId)?.name||'هدف محذوف'):''}</div></label><button class="danger" onclick="deleteWeeklyTask(${t.index})">حذف</button></div>`).join('')||'<p class="small">لا توجد مهام لهذا اليوم.</p>'}</div>`}).join('')}
+ ${weeklyReviewForm(start)}
  <p class="small">إنجاز المهمة أو حذفها هنا ينعكس في صفحة «يومي»؛ وتظل المهام محفوظة بتاريخها الأصلي.</p>`;
  }
  if(k==='goals'){c.innerHTML=`<p class="sub">الهدف الرئيسي ← الأهداف الفرعية ← المراحل ← المهام المرتبطة. التقدم محسوب من المراحل والمهام المرتبطة بالهدف.</p>${fieldRow('اسم هدف رئيسي جديد','addGoal()')}${db.goals.map((g,i)=>`<div class="card"><h3>${esc(g.name)} ${g.archived?'<span class="pill">مؤرشف</span>':''}</h3><div class="progress"><i style="width:${progressGoal(g)}%"></i></div><div class="small">${progressGoal(g)}% إنجاز</div><div class="actions"><button class="soft" onclick="addSub(${i})">إضافة هدف فرعي</button><button class="soft" onclick="renameGoal(${i})">تعديل</button><button class="soft" onclick="archiveGoal(${i})">${g.archived?'استعادة':'أرشفة'}</button></div>${g.subs.map((s,j)=>`<div class="item"><label><b>${esc(s.name)}</b><div class="small">${s.milestones.length} مراحل · ${db.tasks.filter(t=>t.subGoalId===s.id).filter(t=>t.done).length}/${db.tasks.filter(t=>t.subGoalId===s.id).length} مهام مكتملة</div></label><button class="soft" onclick="addMilestone(${i},${j})">إضافة مرحلة</button></div><div class="small">المهام المرتبطة: ${db.tasks.filter(t=>t.subGoalId===s.id).map(t=>esc(t.name)).join('، ')||'لا توجد مهام مرتبطة بعد'}</div>${s.milestones.map((m,n)=>`<div class="item"><input type="checkbox" ${m.done?'checked':''} onchange="db.goals[${i}].subs[${j}].milestones[${n}].done=this.checked;save();draw('goals')"><label class="${m.done?'done':''}">${esc(m.name)}</label><button class="soft" onclick="editMilestone(${i},${j},${n})">تعديل</button></div>`).join('')}`).join('')}</div>`).join('')}`}
