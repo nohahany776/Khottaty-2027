@@ -263,6 +263,13 @@ button,.soft,.btn,.danger{min-height:40px;touch-action:manipulation}
 .weekly-review>summary::-webkit-details-marker{display:none}
 .weekly-review label{display:block;margin:12px 0 5px;color:#8b778c}
 .weekly-review textarea{font-size:12px;min-height:58px}
+/* وضع اليوم الهادئ */
+.gentle-day-dialog{text-align:center}
+.gentle-mark{font-size:32px;margin:4px 0 8px}
+.gentle-task,.gentle-empty{margin:15px 0;padding:17px;border:1px solid #eadce8;border-radius:16px;background:linear-gradient(145deg,#fff,#f8f1f7);display:flex;flex-direction:column;align-items:center;gap:9px}
+.gentle-task small,.gentle-task span{font-size:10px;color:#9b879c}
+.gentle-task b{font-size:17px;color:#705574}
+.gentle-empty{font-size:12px;line-height:1.9;color:#806c83}
 /* الصفحة الرئيسية: لوحة شخصية دافئة */
 .home-welcome{position:relative;overflow:hidden;margin:5px 0 14px;padding:23px 17px 18px;text-align:center;border:1px solid #ecd7e5;border-radius:7px 25px 7px 25px;background:radial-gradient(circle at 10% 0%,#fff 0,transparent 34%),linear-gradient(135deg,#f9eaf1,#eee5f3 58%,#fff8f4);box-shadow:0 8px 22px #765b7d12}
 .home-welcome:before,.home-welcome:after{content:"❀";position:absolute;color:#bd91b24a;font-size:56px;line-height:1}
@@ -414,7 +421,12 @@ function openPlanningAssistant(){
  const d=planningAssistantData();
  const body=d.top.length?'<div class="planner-assist-list">'+d.top.map((t,i)=>'<div class="planner-assist-task"><span class="planner-assist-number">'+(i+1)+'</span><div><b>'+esc(t.name)+'</b><small>'+planningTaskReason(t,d.today)+(t.time?' · '+esc(t.time):'')+'</small></div><button class="soft" onclick="taskModal('+t.index+')">فتح</button></div>').join('')+'</div>':'<div class="planner-assist-empty">مفيش مهام متأخرة أو مستحقة النهارده. خدي وقتك، أو جهزي خطوة لبكرة 🌷</div>';
  const note=d.pending.length>3?'عندك '+d.pending.length+' مهام مستحقة أو متأخرة. ابدئي بالثلاثة دول، ومش مطلوب تخلصي كل حاجة مرة واحدة.':d.pending.length?'دي أولويات مقترحة حسب الأهمية والتأخير. اختاري واحدة وابدئي بيها، وبعدها انتقلي للي بعدها.':'يومك هادي من ناحية المهام المسجلة.';
- $('modalRoot').innerHTML='<div class="modal" onclick="if(event.target===this)$(&quot;modalRoot&quot;).innerHTML=\'\'"><div class="dialog"><h3>✦ مساعد التخطيط</h3><p class="sub">رتبت المهام المستحقة حسب الأولوية ومدة التأخير. دي اقتراحات فقط، ومش هغيّر أي مهمة من غير اختيارك.</p><div class="planner-assist-summary"><span>📌 '+d.todayCount+' مهام لليوم</span><span>⏳ '+d.overdue+' مهام متأخرة</span></div>'+body+'<p class="planner-assist-note">'+note+'</p><div class="actions"><button class="soft" onclick="$(&quot;modalRoot&quot;).innerHTML=\'\'">تمام</button><button class="btn" onclick="$(&quot;modalRoot&quot;).innerHTML=\'\';openPage(\'daily\')">عرض يومي</button></div></div></div>';
+ $('modalRoot').innerHTML='<div class="modal" onclick="if(event.target===this)$(&quot;modalRoot&quot;).innerHTML=\'\'"><div class="dialog"><h3>✦ مساعد التخطيط</h3><p class="sub">رتبت المهام المستحقة حسب الأولوية ومدة التأخير. دي اقتراحات فقط، ومش هغيّر أي مهمة من غير اختيارك.</p><div class="planner-assist-summary"><span>📌 '+d.todayCount+' مهام لليوم</span><span>⏳ '+d.overdue+' مهام متأخرة</span></div>'+body+'<p class="planner-assist-note">'+note+'</p><div class="actions"><button class="soft" onclick="openGentleDayMode()">اليوم طاقتي قليلة 🌿</button><button class="soft" onclick="$(&quot;modalRoot&quot;).innerHTML=\'\'">تمام</button><button class="btn" onclick="$(&quot;modalRoot&quot;).innerHTML=\'\';openPage(\'daily\')">عرض يومي</button></div></div></div>';
+}
+function openGentleDayMode(){
+ const d=planningAssistantData(),t=d.top[0];
+ const content=t?'<div class="gentle-task"><small>لو هتعملي حاجة واحدة بس</small><b>'+esc(t.name)+'</b><span>'+planningTaskReason(t,d.today)+(t.time?' · '+esc(t.time):'')+'</span><button class="btn" onclick="taskModal('+t.index+')">افتحي المهمة</button></div>':'<div class="gentle-empty">مفيش مهمة ضرورية مستحقة دلوقتي. اسمحي لنفسك بالراحة، ومش لازم تضيفي حاجة جديدة.</div>';
+ $('modalRoot').innerHTML='<div class="modal" onclick="if(event.target===this)$(&quot;modalRoot&quot;).innerHTML=\'\'"><div class="dialog gentle-day-dialog"><div class="gentle-mark">🌿</div><h3>وضع اليوم الهادئ</h3><p class="sub">النهارده مش مطلوب منك تعملي كل حاجة. اختاري خطوة واحدة مناسبة لطاقتك، والباقي يفضل في خطتك زي ما هو.</p>'+content+'<p class="planner-assist-note">مش هنحذف أو نأجل أي مهمة تلقائيًا. خدي اليوم على قد طاقتك.</p><div class="actions"><button class="soft" onclick="openPlanningAssistant()">رجوع للمساعد</button><button class="btn" onclick="$(&quot;modalRoot&quot;).innerHTML=\'\'">تمام</button></div></div></div>';
 }
 function homeSummary(){
  const today=localISO(),[yy,mm,dd]=today.split('-').map(Number),weekday=new Date(yy,mm-1,dd).getDay();
