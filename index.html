@@ -790,6 +790,31 @@ header .soft{padding:6px 9px;font-size:11px}
   color:#9a5268;
 }
 
+
+/* Annual goals: tighter rows and completely unboxed action symbols */
+#content .annual-area{padding:3px 0!important}
+#content .annual-area h4{margin:0 0 2px!important;line-height:1.3!important}
+#content .annual-objectives{margin:0 0 3px!important;padding-right:22px!important}
+#content .annual-objectives li{padding:0!important;margin:0!important;line-height:1.2!important;min-height:0!important}
+#content .annual-actions{gap:0!important;margin-right:2px!important}
+#content .annual-actions button,
+#content .page .annual-actions button,
+#content .annual-actions button.soft{
+  all:unset!important;
+  box-sizing:border-box!important;
+  width:13px!important;min-width:13px!important;max-width:13px!important;
+  height:16px!important;min-height:16px!important;
+  display:inline-grid!important;place-items:center!important;
+  padding:0!important;margin:0!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:transparent!important;border-radius:0!important;
+  font-size:0!important;line-height:1!important;cursor:pointer!important;
+}
+#content .annual-actions button[onclick*="annualEditObjective"]:before{content:"✎";font-size:10px!important;color:var(--mauve)!important}
+#content .annual-actions button[onclick*="annualDeleteObjective"]:before{content:"×";font-size:12px!important;color:#9a5268!important}
+#content .annual-actions button:focus,
+#content .annual-actions button:focus-visible{outline:0!important;box-shadow:none!important}
+
 </style>
 </head>
 <body>
