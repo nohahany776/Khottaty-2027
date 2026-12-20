@@ -690,6 +690,58 @@ header .soft{padding:6px 9px;font-size:11px}
 #content button[onclick*="delete" i]:before,#content button[onclick*="remove" i]:before{content:"×";font-size:15px!important;font-weight:400!important;color:#9a5268}
 #content .weekly-goals-card>.item{padding:3px 1px!important}
 
+
+/* ضبط نهائي موحّد لكثافة القوائم وتقارب رموز الإجراءات */
+#content .item,
+#content .todo-item,
+#content .routine-row,
+#content .weekly-day-card .item,
+#content .weekly-goals-card>.item,
+#content .planner-assist-task,
+#content .home-priority,
+#content .achievement-memory-list>div,
+#content .gratitude-history-list>div,
+#content .rest-fav{
+  gap:3px!important;
+  padding-top:2px!important;
+  padding-bottom:2px!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+  line-height:1.25!important;
+}
+#content .item label,
+#content .todo-item label,
+#content .routine-row label,
+#content .weekly-day-card .item label{
+  line-height:1.25!important;
+}
+#content .item button[onclick*="edit" i],
+#content .item button[onclick*="rename" i],
+#content .item button[onclick*="delete" i],
+#content .item button[onclick*="remove" i],
+#content .weekly-day-card .item button[onclick*="edit" i],
+#content .weekly-day-card .item button[onclick*="delete" i]{
+  width:15px!important;
+  min-width:15px!important;
+  max-width:15px!important;
+  height:18px!important;
+  min-height:18px!important;
+  flex:0 0 15px!important;
+  margin:0!important;
+  padding:0!important;
+  display:inline-grid!important;
+  place-items:center!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+#content .item button[onclick*="edit" i]:before,
+#content .item button[onclick*="rename" i]:before{font-size:11px!important}
+#content .item button[onclick*="delete" i]:before,
+#content .item button[onclick*="remove" i]:before{font-size:13px!important}
+
 </style>
 </head>
 <body>
