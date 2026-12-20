@@ -643,6 +643,7 @@ header .soft{padding:6px 9px;font-size:11px}
 .gratitude-history-list>div span{color:#765a79;overflow-wrap:anywhere}
 .gratitude-history-list>p{font-size:9px;color:#9a899b;margin:7px 0}
 
+.weekly-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.weekly-day-head h3{margin:0}.weekly-add-btn{flex:none;width:32px;height:32px;border:1px solid #e6c9dc;border-radius:50%;background:#fbedf4;color:#805783;font-size:22px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 7px #765b7d12}.weekly-add-btn:active{transform:scale(.94)}
 </style>
 </head>
 <body>
@@ -870,12 +871,11 @@ function draw(k){let c=$('content');
  if(k==='weekly'){
  const start=db.weekStart||getSaturdayStart(localISO()),days=Array.from({length:7},(_,i)=>{let d=new Date(start+'T12:00:00');d.setDate(d.getDate()+i);return localISO(d)}),goals=db.weeklyGoals.filter(g=>g.weekStart===start);
  const weekTasks=db.tasks.map((t,index)=>({...t,index})).filter(t=>days.includes(t.iso||t.date||''));
- c.innerHTML=`<p class="sub">حددي أهداف الأسبوع، ثم وزّعي المهام على أيامه. أي مهمة تضيفينها هنا ستظهر تلقائيًا في صفحة «الروتين اليومي» في تاريخها المحدد.</p>
+ c.innerHTML=`<p class="sub">حددي أهداف الأسبوع، وأضيفي مهام كل يوم من علامة + الموجودة بجواره. المهام هتظهر تلقائيًا في صفحة «الروتين اليومي» بتاريخها المحدد.</p>
  <div class="card"><h3>الأسبوع</h3><div class="row"><button class="soft" onclick="shiftWeek(-7)">الأسبوع السابق</button><input type="date" value="${start}" onchange="changeWeekStart(this.value)"><button class="soft" onclick="shiftWeek(7)">الأسبوع التالي</button></div><div class="small">من السبت ${start} إلى الجمعة ${days[6]}</div></div>
  <div class="card"><h3>أهداف الأسبوع</h3><div class="row"><input id="weeklyGoalName" placeholder="اكتبي هدف الأسبوع"><button class="btn" onclick="addWeeklyGoal()">إضافة هدف</button></div>
  ${goals.map(g=>{let ts=weekTasks.filter(t=>t.weeklyGoalId===g.id),done=ts.filter(t=>t.done).length;return `<div class="item"><label><b>${esc(g.name)}</b><div class="small">${done} من ${ts.length} مهام مرتبطة مكتملة</div></label><button class="soft" onclick="editWeeklyGoal('${g.id}')">تعديل</button><button class="danger" onclick="deleteWeeklyGoal('${g.id}')">حذف</button></div>`}).join('')||'<p class="small">لم تضيفي أهدافًا لهذا الأسبوع بعد.</p>'}</div>
- <div class="card"><h3>توزيع المهام على الأيام</h3><input id="weeklyTaskName" placeholder="اسم المهمة"><div class="row"><select id="weeklyTaskDay">${days.map((d,i)=>`<option value="${d}">${['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'][i]} · ${d}</option>`).join('')}</select><input id="weeklyTaskTime" type="time"></div><div class="row"><select id="weeklyTaskGoal"><option value="">بدون ربط بهدف أسبوعي</option>${goals.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div><button class="btn" onclick="addWeeklyTask()">إضافة المهمة لليوم المحدد</button></div>
- ${days.map((d,i)=>{let ts=weekTasks.filter(t=>(t.iso||t.date)===d);return `<div class="card"><h3>${['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'][i]} · ${d}</h3>${ts.map(t=>`<div class="item"><input type="checkbox" ${t.done?'checked':''} onchange="toggleWeeklyTask(${t.index},this.checked)"><label class="${t.done?'done':''}">${esc(t.time||'بدون موعد')} · ${esc(t.name)}<div class="small">${t.weeklyGoalId?esc(goals.find(g=>g.id===t.weeklyGoalId)?.name||'هدف محذوف'):''}</div></label><button class="danger" onclick="deleteWeeklyTask(${t.index})">حذف</button></div>`).join('')||'<p class="small">لا توجد مهام لهذا اليوم.</p>'}</div>`}).join('')}
+  ${days.map((d,i)=>{let ts=weekTasks.filter(t=>(t.iso||t.date)===d);return `<div class="card weekly-day-card"><div class="weekly-day-head"><h3>${['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'][i]} · ${d}</h3><button class="weekly-add-btn" aria-label="إضافة مهمة لهذا اليوم" title="إضافة مهمة" onclick="addWeeklyTaskForDay('${d}')">＋</button></div>${ts.map(t=>`<div class="item"><input type="checkbox" ${t.done?'checked':''} onchange="toggleWeeklyTask(${t.index},this.checked)"><label class="${t.done?'done':''}">${esc(t.time||'بدون موعد')} · ${esc(t.name)}<div class="small">${t.weeklyGoalId?esc(goals.find(g=>g.id===t.weeklyGoalId)?.name||'هدف محذوف'):''}</div></label><button class="danger" onclick="deleteWeeklyTask(${t.index})">حذف</button></div>`).join('')||'<p class="small">لا توجد مهام لهذا اليوم.</p>'}</div>`}).join('')}
  ${weeklyReviewForm(start)}
  <p class="small">إنجاز المهمة أو حذفها هنا ينعكس في صفحة «الروتين اليومي»؛ وتظل المهام محفوظة بتاريخها الأصلي.</p>`;
  }
@@ -1056,6 +1056,13 @@ function shiftWeek(n){let d=new Date((db.weekStart||getSaturdayStart(localISO())
 function addWeeklyGoal(){let n=val('weeklyGoalName');if(!n)return;db.weeklyGoals=db.weeklyGoals||[];db.weeklyGoals.push({id:uid(),name:n,weekStart:db.weekStart||getSaturdayStart(localISO())});save();draw('weekly')}
 function editWeeklyGoal(id){let g=db.weeklyGoals.find(x=>x.id===id);if(!g)return;let n=prompt('تعديل هدف الأسبوع',g.name);if(n&&n.trim()){g.name=n.trim();save();draw('weekly')}}
 function deleteWeeklyGoal(id){let g=db.weeklyGoals.find(x=>x.id===id);if(!g||!confirm('حذف هدف الأسبوع؟ ستظل المهام موجودة لكن بدون ربط به.'))return;db.weeklyGoals=db.weeklyGoals.filter(x=>x.id!==id);db.tasks.forEach(t=>{if(t.weeklyGoalId===id)t.weeklyGoalId=''});save();draw('weekly')}
+function addWeeklyTaskForDay(iso){
+ const name=(prompt('اكتبي المهمة لهذا اليوم')||'').trim();
+ if(!name)return;
+ const time=(prompt('وقت المهمة؟ (اختياري، اتركيه فارغًا بدون موعد)','')||'').trim();
+ db.tasks.push({id:uid(),name,done:false,iso,date:iso,category:'عام',priority:'عادية',time,duration:0,goalId:'',subGoalId:'',planItemId:'',weeklyGoalId:'',subtasks:[],postpones:[]});
+ save();draw('weekly');toast('اتضافت المهمة لليوم المحدد');
+}
 function addWeeklyTask(){let name=val('weeklyTaskName'),iso=$('weeklyTaskDay').value;if(!name||!iso)return;db.tasks.push({id:uid(),name,done:false,iso,date:iso,category:'عام',priority:'عادية',time:$('weeklyTaskTime').value||'',duration:0,goalId:'',subGoalId:'',planItemId:'',weeklyGoalId:$('weeklyTaskGoal').value||'',subtasks:[],postpones:[]});save();draw('weekly');toast('أضيفت المهمة لليوم المحدد')}
 function toggleWeeklyTask(i,v){if(!db.tasks[i])return;db.tasks[i].done=!!v;if(v)recordAchievement('مهمة',db.tasks[i].name);save();draw('weekly')}
 function deleteWeeklyTask(i){if(!db.tasks[i]||!confirm('حذف المهمة؟'))return;db.tasks.splice(i,1);save();draw('weekly')}
