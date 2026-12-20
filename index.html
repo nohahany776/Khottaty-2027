@@ -405,6 +405,47 @@ header .soft{padding:6px 9px;font-size:11px}
  #tiles .index-copy small{font-size:7px!important}
 }
 
+
+/* تنظيم الصفحة الرئيسية حسب تسلسل الاستخدام */
+#homeSummary .home-welcome{margin:2px 0 12px!important;padding:12px 10px!important}
+#homeSummary .home-dashboard{margin:0 0 10px!important;padding:12px!important}
+#homeSummary .home-dashboard-heading{margin-bottom:7px!important}
+#homeSummary .home-dashboard-main{gap:10px!important}
+#homeSummary .home-dashboard-copy .btn{margin-top:7px!important}
+#homeSummary .home-mini-stats{margin:9px 0 0!important;gap:6px!important}
+.home-priorities-inline{margin-top:9px;padding-top:7px;border-top:1px solid #eedfe9}
+.home-priorities-inline>summary{font-size:10px;color:#8b6a8d;list-style:none;display:flex;align-items:center;gap:6px}
+.home-priorities-inline>summary:after{content:'＋';margin-inline-start:auto}
+.home-priorities-inline[open]>summary:after{content:'−'}
+.home-priorities-inline>summary::-webkit-details-marker{display:none}
+.home-priorities-inline .home-priority{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid #f3eaf0;font-size:10px}
+.home-priorities-inline .home-priority b{flex:1;font-size:10px}
+.home-priorities-inline .home-priority small{font-size:9px;color:#9a8999}
+.home-priorities-inline .home-priority-empty{padding:8px 0;font-size:10px;color:#968596}
+#homeSummary .home-journey{display:flex;align-items:center;gap:10px;margin:8px 0 14px!important;padding:10px 12px!important}
+.home-journey-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.home-journey-copy small{font-size:9px;color:#a0929d}
+.home-journey-copy b{font-size:12px;color:#765a79}
+.home-journey-copy span{font-size:9px;color:#958597}
+.home-goal-track{height:5px;border-radius:9px;background:#eee5ef;overflow:hidden;margin-top:3px}
+.home-goal-track i{display:block;height:100%;background:linear-gradient(90deg,#c69cbd,#8a5a8c);border-radius:9px}
+.home-journey>button{flex:none}
+#tiles.index-grid{margin-top:8px!important;gap:7px!important}
+.home-group-title{grid-column:1/-1;color:#765a79;font-size:12px;font-weight:700;padding:8px 3px 1px;display:flex;align-items:center;gap:7px}
+.home-group-title:after{content:'';height:1px;background:#eadde5;flex:1}
+#homeExtras{margin-top:14px}
+#homeExtras .planner-assist-home{margin:9px 0!important;padding:10px 11px!important}
+#homeExtras .home-comfort{margin:10px 0!important}
+#homeExtras .home-backup-note{margin:8px 1px 0!important}
+@media(max-width:430px){
+ #homeSummary .home-welcome{padding:10px 8px!important;margin-bottom:9px!important}
+ #homeSummary .home-dashboard{padding:10px!important}
+ #homeSummary .home-dashboard-main{gap:7px!important}
+ #homeSummary .home-dashboard-copy span{font-size:9px!important}
+ #homeSummary .home-journey{padding:8px 9px!important;margin-bottom:10px!important}
+ .home-group-title{font-size:11px;padding-top:6px}
+}
+
 </style>
 </head>
 <body>
@@ -529,15 +570,16 @@ function homeSummary(){
  const total=routine.length+tasks.length,done=routine.filter(h=>h.entries?.[today.slice(0,7)]?.[dd]==='تمت').length+tasks.filter(t=>t.done).length;
  const remaining=Math.max(0,total-done),p=pct(done,total);
  const pending=tasks.filter(t=>!t.done).slice(0,3);
- const activeGoals=(db.goals||[]).filter(g=>!g.archived).length;
+ const priorities=pending.length?pending.map(t=>'<div class="home-priority"><span>♡</span><b>'+esc(t.name)+'</b><small>'+(t.time?esc(t.time):'مهمة اليوم')+'</small></div>').join(''):'<div class="home-priority-empty">'+(tasks.length?'أحسنتِ! أنهيتِ مهام اليوم 🌷':'ابدئي يومك بإضافة أول مهمة تحبي تنجزيها.')+'</div>';
+ const goals=(db.goals||[]).filter(g=>!g.archived),goalProgress=goals.length?Math.round(goals.reduce((a,g)=>a+progressGoal(g),0)/goals.length):0;
+ return '<section class="home-welcome"><div class="home-welcome-flower">✿</div><div class="home-welcome-kicker">مساحتك · خطتك · رحلتك</div><h3>أهلًا بيكي في خطتك</h3><p>'+dateLabel+'</p><div class="home-welcome-line">كل خطوة صغيرة بتقرّبك من الحياة اللي بتحلمي بيها</div></section>'+
+ '<section class="home-dashboard"><div class="home-dashboard-heading"><div><small>ابدئي من هنا</small><b>يومك النهارده</b></div><span class="home-dashboard-date">🌷</span></div><div class="home-dashboard-main"><div class="home-donut" style="--progress:'+p*3.6+'deg"><div><b>'+p+'%</b><small>إنجاز اليوم</small></div></div><div class="home-dashboard-copy"><b>'+(done===0?'كل بداية ليها خطوة':remaining===0?'يا سلام! خلصتي المطلوب':'كمّلي على مهلك')+'</b><span>'+(total?('أنجزتِ '+done+' من '+total+' من مهام وعادات اليوم'):'لسه مفيش مهام أو عادات مسجلة لليوم')+'</span><button class="btn" onclick="openPage(\'daily\')">ابدئي يومك　←</button></div></div><div class="home-mini-stats"><div><b>'+total+'</b><small>المطلوب</small></div><div><b>'+done+'</b><small>المنجز</small></div><div><b>'+remaining+'</b><small>المتبقي</small></div></div><details class="home-priorities-inline"><summary>أولوياتك النهارده</summary>'+(priorities)+'</details></section>'+
+ '<section class="home-journey"><div class="home-journey-copy"><small>رحلتك على مدار السنة</small><b>تقدم أهدافك</b><div class="home-goal-track"><i style="width:'+goalProgress+'%"></i></div><span>'+goalProgress+'% إنجاز · '+goals.length+' مجالات نشطة</span></div><button class="soft" onclick="openPage(\'annual\')">أهدافي ←</button></section>';
+}
+function homeExtras(){
  const last=db.backupLastAt?new Date(db.backupLastAt):null,age=last&&!Number.isNaN(last.getTime())?Math.floor((Date.now()-last.getTime())/86400000):null;
  const backupNote=age===null?'لم تُنشأ نسخة احتياطية بعد.':age>=30?'مرّ '+age+' يومًا على آخر نسخة؛ يُفضّل إنشاء نسخة جديدة.':'آخر نسخة احتياطية منذ '+age+' يوم.';
- const priorities=pending.length?pending.map(t=>'<div class="home-priority"><span>♡</span><b>'+esc(t.name)+'</b><small>'+(t.time?esc(t.time):'مهمة اليوم')+'</small></div>').join(''):'<div class="home-priority-empty">'+(tasks.length?'أحسنتِ! أنهيتِ مهام اليوم 🌷':'ابدئي يومك بإضافة أول مهمة تحبي تنجزيها.')+'</div>';
- return '<section class="home-welcome"><div class="home-welcome-flower">✿</div><div class="home-welcome-kicker">مساحتك · خطتك · رحلتك</div><h3>أهلًا بيكي في خطتك</h3><p>'+dateLabel+'</p><div class="home-welcome-line">كل خطوة صغيرة بتقرّبك من الحياة اللي بتحلمي بيها</div></section>'+
- '<section class="home-dashboard"><div class="home-dashboard-heading"><div><small>يومك من هنا بيبدأ</small><b>إنجازك النهارده</b></div><span class="home-dashboard-date">🌷</span></div><div class="home-dashboard-main"><div class="home-donut" style="--progress:'+p*3.6+'deg"><div><b>'+p+'%</b><small>إنجاز اليوم</small></div></div><div class="home-dashboard-copy"><b>'+(done===0?'كل بداية ليها خطوة':remaining===0?'يا سلام! خلصتي المطلوب':'كمّلي على مهلك')+'</b><span>'+(total?('أنجزتِ '+done+' من '+total+' من مهام وعادات اليوم'):'لسه مفيش مهام أو عادات مسجلة لليوم')+'</span><button class="btn" onclick="openPage(\'daily\')">افتحي يومك　←</button></div></div><div class="home-mini-stats"><div><b>'+total+'</b><small>إجمالي المطلوب</small></div><div><b>'+done+'</b><small>تم إنجازه</small></div><div><b>'+remaining+'</b><small>متبقي</small></div></div></section>'+
- '<section class="home-priorities"><div class="home-section-heading"><div><small>خطوة بخطوة</small><b>أولوياتك النهارده</b></div><button class="soft" onclick="openPage(\'daily\')">عرض الكل</button></div>'+priorities+'</section>'+
-  '<section class="planner-assist-home"><div class="planner-assist-icon">✦</div><div class="planner-assist-copy"><b>مساعد التخطيط</b><small>يساعدك تختاري الأهم وتخففي زحمة المهام.</small></div><button class="soft" onclick="openPlanningAssistant()">رتّبي يومي</button></section>'+
- '<section class="home-journey"><span>🌸</span><div><b>رحلتك مستمرة</b><small>عندك '+activeGoals+' مجالات في خطتك، وكل مجال يستحق خطوة صغيرة منك.</small></div><button class="soft" onclick="openPage(\'annual\')">أهدافي　←</button></section>'+
+ return '<section class="planner-assist-home"><div class="planner-assist-icon">✦</div><div class="planner-assist-copy"><b>مساعد التخطيط</b><small>يساعدك تختاري الأهم وتخففي زحمة المهام.</small></div><button class="soft" onclick="openPlanningAssistant()">رتّبي يومي</button></section>'+
  achievementMemoryCard()+homeComfortCard()+'<p class="home-backup-note '+(age===null||age>=30?'warning':'')+'">💾 '+backupNote+' <button class="home-backup-link" onclick="show(\'backup\')">النسخ الاحتياطي</button></p>';
 }
 
@@ -570,7 +612,7 @@ function updateBackupStatus(){
  el.className='backup-status'+(age===null||age>=30?' warning':'');
  el.innerHTML=age===null?'<b>لم تُنشئي نسخة احتياطية بعد.</b><span>احتفظي بنسخة على فترات منتظمة لحماية بياناتك.</span>':age>=30?'<b>حان وقت نسخة احتياطية جديدة.</b><span>آخر نسخة: '+last.toLocaleDateString('ar-EG')+' · منذ '+age+' يومًا.</span>':'<b>نسختك الاحتياطية محدثة.</b><span>آخر نسخة: '+last.toLocaleDateString('ar-EG')+' · منذ '+age+' يومًا.</span>';
 }
-function drawTiles(){$('homeSummary').innerHTML=homeSummary();$('tiles').className='grid index-grid';$('tiles').innerHTML=pages.map((p,i)=>`<button class="tile index-tile" onclick="openPage('${p[0]}')"><span class="ic">${p[0]==='daily'?'🕰️':ICONS[p[0]]}</span><span class="index-copy"><b>${p[1]}</b><small>${p[2]||''}</small></span><span class="index-arrow" aria-hidden="true">‹</span></button>`).join('')}
+function drawTiles(){$('homeSummary').innerHTML=homeSummary();$('tiles').className='grid index-grid';const group=(title,list)=>'<div class="home-group-title">'+title+'</div>'+list.map(p=>`<button class="tile index-tile" onclick="openPage('${p[0]}')"><span class="ic">${p[0]==='daily'?'🕰️':ICONS[p[0]]}</span><span class="index-copy"><b>${p[1]}</b><small>${p[2]||''}</small></span><span class="index-arrow" aria-hidden="true">‹</span></button>`).join('');$('tiles').innerHTML=group('خطتك وتنظيم حياتك',pages.slice(0,4))+group('باقي جوانب حياتك',pages.slice(4));$('tiles').insertAdjacentHTML('afterend','<div id="homeExtras">'+homeExtras()+'</div>')}
 let taskTab='all',taskDay=localISO();
 function setTaskDay(n){const d=new Date(taskDay+'T12:00');d.setDate(d.getDate()+n);taskDay=localISO(d);draw('daily')}
 function daySortMinutes(v){const s=String(v||'');if(s.includes('الفجر'))return 300;const m=s.match(/(\\d{1,2}):(\\d{2})/);if(!m)return 1380;let h=Number(m[1]),min=Number(m[2]);if(s.includes('ص')&&h===12)h=0;else if((s.includes('م')||s.includes('ظهر')||s.includes('عصر')||s.includes('مغرب')||s.includes('مساء'))&&h<12)h+=12;else if(!s.includes('ص')&&h>=2&&h<=5)h+=12;return h*60+min}
