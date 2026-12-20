@@ -574,6 +574,34 @@ header .soft{padding:6px 9px;font-size:11px}
 #homeSummary .home-mini-stats>div{width:100%;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;padding:3px 9px!important;border-radius:7px!important;gap:8px!important}
 #homeSummary .home-mini-stats b{font-size:11px!important;line-height:1.2!important}
 #homeSummary .home-mini-stats small{font-size:8px!important;line-height:1.2!important}
+
+/* وضع يومك وذاكرة الإنجازات جنبًا إلى جنب */
+.home-top-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch;margin:10px 0 14px}
+.home-top-cards>.home-dashboard,.home-top-cards>.achievement-memory{min-width:0;margin:0;padding:11px 9px;border-radius:15px;display:flex;flex-direction:column}
+.home-top-cards .home-dashboard-heading b,.home-top-cards .achievement-memory-head b{font-size:12px}
+.home-top-cards .home-dashboard-heading small,.home-top-cards .achievement-memory-head small{font-size:8px;line-height:1.5}
+.home-top-cards .home-dashboard-date,.home-top-cards .achievement-memory-head>span{font-size:18px}
+.home-top-cards .home-dashboard-main{flex-direction:column;align-items:center;gap:8px;padding:10px 0 6px;text-align:center}
+.home-top-cards .home-donut{width:76px;height:76px}
+.home-top-cards .home-donut:before{inset:6px}
+.home-top-cards .home-donut b{font-size:18px}
+.home-top-cards .home-donut small{font-size:8px}
+.home-top-cards .home-dashboard-copy{align-items:center;gap:6px;width:100%}
+.home-top-cards .home-dashboard-copy>b{font-size:11px}
+.home-top-cards .home-dashboard-copy>span{font-size:9px;text-align:center;overflow-wrap:anywhere}
+.home-top-cards .home-dashboard-copy .btn{font-size:9px;padding:6px 8px;white-space:nowrap}
+.home-top-cards .home-priorities-inline{margin-top:auto;padding-top:8px}
+.home-top-cards .home-priorities-inline>summary{font-size:9px}
+.home-top-cards .achievement-memory-count{flex-direction:column;align-items:center;gap:1px;margin:10px 0;padding:8px 4px;text-align:center}
+.home-top-cards .achievement-memory-count b{font-size:22px}
+.home-top-cards .achievement-memory-count small{font-size:9px;text-align:center}
+.home-top-cards .achievement-memory-list>div{gap:5px;padding:7px 0}
+.home-top-cards .achievement-memory-list>div>span{width:22px;height:22px;flex:none}
+.home-top-cards .achievement-memory-list b{font-size:9px;overflow-wrap:anywhere}
+.home-top-cards .achievement-memory-list small{font-size:8px}
+.home-top-cards .achievement-memory-empty{font-size:9px;line-height:1.7}
+.home-top-cards .achievement-memory-more>summary{font-size:9px}
+@media(max-width:360px){.home-top-cards{gap:6px}.home-top-cards>.home-dashboard,.home-top-cards>.achievement-memory{padding:9px 7px}}
 </style>
 </head>
 <body>
@@ -700,8 +728,8 @@ function homeSummary(){
  const pending=tasks.filter(t=>!t.done).slice(0,3);
  const priorities=pending.length?pending.map(t=>'<div class="home-priority"><span>♡</span><b>'+esc(t.name)+'</b><small>'+(t.time?esc(t.time):'مهمة اليوم')+'</small></div>').join(''):'<div class="home-priority-empty">'+(tasks.length?'أحسنتِ! أنهيتِ مهام اليوم 🌷':'ابدئي يومك بإضافة أول مهمة تحبي تنجزيها.')+'</div>';
  return '<section class="home-welcome"><div class="home-welcome-flower">✿</div><h3>أهلًا بيكي في خطتك</h3><p>'+dateLabel+'</p><div class="home-welcome-line">كل خطوة صغيرة بتقرّبك من الحياة اللي بتحلمي بيها</div><div class="home-welcome-tagline">مساحتك الخاصة للتخطيط والإنجاز والامتنان</div></section>'+homeComfortCard()+
- '<section class="home-dashboard"><div class="home-dashboard-heading"><div><small>ابدئي من هنا</small><b>يومك النهارده</b></div><span class="home-dashboard-date">🌷</span></div><div class="home-dashboard-main"><div class="home-donut" style="--progress:'+p*3.6+'deg"><div><b>'+p+'%</b><small>إنجاز اليوم</small></div></div><div class="home-dashboard-copy"><b>'+(done===0?'كل بداية ليها خطوة':remaining===0?'يا سلام! خلصتي المطلوب':'كمّلي على مهلك')+'</b><span>'+(total?('أنجزتِ '+done+' من '+total+'، وباقيلك '+remaining):'لسه مفيش مهام أو عادات مسجلة لليوم')+'</span><button class="btn" onclick="openPage(\'daily\')">ابدئي يومك　←</button></div></div><details class="home-priorities-inline"><summary>أولوياتك النهارده</summary>'+(priorities)+'</details></section>'+
- achievementMemoryCard();
+ '<div class="home-top-cards"><section class="home-dashboard"><div class="home-dashboard-heading"><div><small>ابدئي من هنا</small><b>يومك النهارده</b></div><span class="home-dashboard-date">🌷</span></div><div class="home-dashboard-main"><div class="home-donut" style="--progress:'+p*3.6+'deg"><div><b>'+p+'%</b><small>إنجاز اليوم</small></div></div><div class="home-dashboard-copy"><b>'+(done===0?'كل بداية ليها خطوة':remaining===0?'يا سلام! خلصتي المطلوب':'كمّلي على مهلك')+'</b><span>'+(total?('أنجزتِ '+done+' من '+total+'، وباقيلك '+remaining):'لسه مفيش مهام أو عادات مسجلة لليوم')+'</span><button class="btn" onclick="openPage(\'daily\')">ابدئي يومك　←</button></div></div><details class="home-priorities-inline"><summary>أولوياتك النهارده</summary>'+(priorities)+'</details></section>'+
+ achievementMemoryCard()+'</div>';
 }
 function homeExtras(){
  const last=db.backupLastAt?new Date(db.backupLastAt):null,age=last&&!Number.isNaN(last.getTime())?Math.floor((Date.now()-last.getTime())/86400000):null;
