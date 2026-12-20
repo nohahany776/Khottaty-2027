@@ -656,6 +656,19 @@ header .soft{padding:6px 9px;font-size:11px}
 .weekly-day-card .item{align-items:center}
 .weekly-day-card .item label{flex:1}
 @media(max-width:390px){.weekly-goal-entry input{height:42px;min-height:42px;font-size:13px}.weekly-goal-entry .btn{width:42px;min-width:42px;max-width:42px;height:42px;min-height:42px}}
+
+/* App-wide compact form controls */
+#content input:not([type="checkbox"]):not([type="radio"]),#content select{box-sizing:border-box;width:100%;min-width:0;height:44px;min-height:44px;padding:8px 11px;font-size:14px;line-height:1.35;border-radius:11px}
+#content textarea{box-sizing:border-box;min-height:88px;padding:9px 11px;font-size:14px;line-height:1.6;border-radius:11px}
+#content input[type="checkbox"],#content input[type="radio"]{box-sizing:border-box!important;appearance:none;-webkit-appearance:none;width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;max-width:18px!important;max-height:18px!important;flex:0 0 18px!important;aspect-ratio:1/1;border:2px solid #c9a7c4;border-radius:50%;background:#fff;display:inline-grid;place-items:center;padding:0;margin:0;vertical-align:middle}
+#content input[type="checkbox"]:checked,#content input[type="radio"]:checked{background:#8a5a8c;border-color:#8a5a8c}
+#content input[type="checkbox"]:checked:after,#content input[type="radio"]:checked:after{content:"✓";color:#fff;font-size:11px;line-height:1}
+#content button[onclick*="edit" i],#content button[onclick*="rename" i],#content button[onclick*="delete" i],#content button[onclick*="remove" i]{box-sizing:border-box;width:34px;min-width:34px;height:34px;min-height:34px;padding:0!important;display:inline-grid;place-items:center;font-size:0!important;line-height:1;border-radius:10px;flex:0 0 34px}
+#content button[onclick*="edit" i]:before,#content button[onclick*="rename" i]:before{content:"✎";font-size:18px;color:var(--mauve)}
+#content button[onclick*="delete" i]:before,#content button[onclick*="remove" i]:before{content:"⌫";font-size:19px;color:#9a5268}
+#content .row{gap:7px;align-items:center}
+#content .item{gap:8px}
+@media(max-width:390px){#content input:not([type="checkbox"]):not([type="radio"]),#content select{height:42px;min-height:42px;font-size:13px;padding:7px 9px}#content textarea{font-size:13px}}
 </style>
 </head>
 <body>
