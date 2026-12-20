@@ -561,14 +561,21 @@ header .soft{padding:6px 9px;font-size:11px}
 #homeSummary .home-welcome p{margin:1px 0!important}
 #homeSummary .home-welcome-line{margin:3px auto 0!important;padding:3px 7px!important}
 
+
+#homeSummary .home-welcome-tagline{
+ margin:3px 0 0!important;padding:0!important;
+ color:#9b7898;font-size:9px;font-weight:600;line-height:1.25;
+ letter-spacing:.2px
+}
+#homeSummary .home-welcome h3{margin-top:2px!important}
 </style>
 </head>
 <body>
 <main class="app">
 <section id="cover" class="cover"><div class="cover cv2"><img class="rose rt" src="rose-top.png" alt=""><img class="rose rb" src="rose-bottom.png" alt=""><svg class="crown" viewBox="0 0 60 40"><path d="M6 32 3 12l12 10L30 4l15 18 12-10-3 20Z" fill="#f3d9a6" stroke="#c6a276" stroke-width="2" stroke-linejoin="round"/><path d="M6 36h48" stroke="#c6a276" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="4" r="3" fill="#e9a7c3"/><circle cx="3" cy="12" r="2.4" fill="#e9a7c3"/><circle cx="57" cy="12" r="2.4" fill="#e9a7c3"/></svg><h1><span class="t1">خطتي</span><span class="t2">2027</span></h1><p class="tg">خطط .. نظم .. حقق أحلامك</p><div class="hrt"><i></i>♥<i></i></div><button class="btn" id="startJourneyBtn" type="button">ابدئي رحلتك ›</button><em class="dpa">Dream • Plan • Achieve</em></div></section>
 <section id="index" class="hidden">
- <header><button class="soft" onclick="show('cover')">الغلاف</button><h2>فهرس الجورنال</h2><button class="soft" onclick="show('settings')">الإعدادات</button></header>
- <div class="page"><div class="intro">❀　فهرس رحلتك　❀</div><p class="sub" style="text-align:center">مساحتك الخاصة للتخطيط والإنجاز والامتنان</p><div id="homeSummary"></div><div class="grid" id="tiles"></div>
+ <header><button class="soft" onclick="show('cover')">الغلاف</button><h2>خطتي 2027</h2><button class="soft" onclick="show('settings')">الإعدادات</button></header>
+ <div class="page"><div id="homeSummary"></div><div class="grid" id="tiles"></div>
  <div class="nav"><button class="soft" onclick="show('backup')">النسخ الاحتياطي</button></div></div>
 </section>
 <section id="view" class="hidden">
@@ -687,7 +694,7 @@ function homeSummary(){
  const pending=tasks.filter(t=>!t.done).slice(0,3);
  const priorities=pending.length?pending.map(t=>'<div class="home-priority"><span>♡</span><b>'+esc(t.name)+'</b><small>'+(t.time?esc(t.time):'مهمة اليوم')+'</small></div>').join(''):'<div class="home-priority-empty">'+(tasks.length?'أحسنتِ! أنهيتِ مهام اليوم 🌷':'ابدئي يومك بإضافة أول مهمة تحبي تنجزيها.')+'</div>';
  const goals=(db.goals||[]).filter(g=>!g.archived),goalProgress=goals.length?Math.round(goals.reduce((a,g)=>a+progressGoal(g),0)/goals.length):0;
- return '<section class="home-welcome"><div class="home-welcome-flower">✿</div><div class="home-welcome-kicker">مساحتك · خطتك · رحلتك</div><h3>أهلًا بيكي في خطتك</h3><p>'+dateLabel+'</p><div class="home-welcome-line">كل خطوة صغيرة بتقرّبك من الحياة اللي بتحلمي بيها</div></section>'+
+ return '<section class="home-welcome"><div class="home-welcome-flower">✿</div><h3>أهلًا بيكي في خطتك</h3><p>'+dateLabel+'</p><div class="home-welcome-line">كل خطوة صغيرة بتقرّبك من الحياة اللي بتحلمي بيها</div><div class="home-welcome-tagline">مساحتك الخاصة</div></section>'+
  '<section class="home-dashboard"><div class="home-dashboard-heading"><div><small>ابدئي من هنا</small><b>يومك النهارده</b></div><span class="home-dashboard-date">🌷</span></div><div class="home-dashboard-main"><div class="home-donut" style="--progress:'+p*3.6+'deg"><div><b>'+p+'%</b><small>إنجاز اليوم</small></div></div><div class="home-dashboard-copy"><b>'+(done===0?'كل بداية ليها خطوة':remaining===0?'يا سلام! خلصتي المطلوب':'كمّلي على مهلك')+'</b><span>'+(total?('أنجزتِ '+done+' من '+total+' من مهام وعادات اليوم'):'لسه مفيش مهام أو عادات مسجلة لليوم')+'</span><button class="btn" onclick="openPage(\'daily\')">ابدئي يومك　←</button></div></div><div class="home-mini-stats"><div><b>'+total+'</b><small>المطلوب</small></div><div><b>'+done+'</b><small>المنجز</small></div><div><b>'+remaining+'</b><small>المتبقي</small></div></div><details class="home-priorities-inline"><summary>أولوياتك النهارده</summary>'+(priorities)+'</details></section>'+
  '<section class="home-journey"><div class="home-journey-copy"><small>رحلتك على مدار السنة</small><b>تقدم أهدافك</b><div class="home-goal-track"><i style="width:'+goalProgress+'%"></i></div><span>'+goalProgress+'% إنجاز · '+goals.length+' مجالات نشطة</span></div><button class="soft" onclick="openPage(\'annual\')">أهدافي ←</button></section>'+achievementMemoryCard()+homeComfortCard();
 }
