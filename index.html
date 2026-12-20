@@ -627,6 +627,22 @@ header .soft{padding:6px 9px;font-size:11px}
 /* مساحة كافية أسفل المحتوى حتى لا يغطيه شريط التنقل */
 #index .page{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
 
+
+/* امتنان يومي بسيط داخل مساحة الهدوء */
+.gratitude-toggle{border-color:#eadde8!important}
+.gratitude-panel{margin:6px 0 3px;padding:8px;border-radius:11px;background:#fffafd;border:1px solid #eee2eb}
+.gratitude-prompt{font-size:10px;color:#765a79;margin-bottom:5px}
+.gratitude-panel textarea{width:100%;min-height:48px!important;padding:7px 9px!important;border:1px solid #eadde5;border-radius:9px;background:#fff;font-size:11px!important;line-height:1.6;resize:vertical}
+.gratitude-save{min-height:25px!important;margin-top:5px;font-size:9px!important;padding:4px 9px!important}
+.gratitude-history{margin-top:5px;padding-top:5px;border-top:1px solid #eee4ec}
+.gratitude-history>summary{font-size:9px;color:#8b718d}
+.gratitude-history>summary small{font-size:8px;color:#a0929d}
+.gratitude-history-list{max-height:150px;overflow:auto}
+.gratitude-history-list>div{display:flex;gap:8px;padding:6px 1px;border-bottom:1px solid #f1e9ef;font-size:10px;line-height:1.6}
+.gratitude-history-list>div small{flex:none;color:#a0929d;font-size:8px}
+.gratitude-history-list>div span{color:#765a79;overflow-wrap:anywhere}
+.gratitude-history-list>p{font-size:9px;color:#9a899b;margin:7px 0}
+
 </style>
 </head>
 <body>
@@ -765,12 +781,15 @@ function homeExtras(){
 
 let comfortIndex=0;
 function comfortDailyItem(){const i=restTodayIndex();const groups=[['رسالة اليوم',restMessages[i%restMessages.length]],['آية تطمّن قلبك',restVerses[i%restVerses.length].text+' · '+restVerses[i%restVerses.length].ref],['ذكر اليوم',restAdhkar[i%restAdhkar.length].text+' · '+restAdhkar[i%restAdhkar.length].ref],['كلمة لقلبك',restHeartWords[i%restHeartWords.length]]];return groups[(i+comfortIndex)%groups.length]}
-function homeComfortCard(){const x=comfortDailyItem();const cfg=readComfortReminder(),morning=readMorningReminder();return '<section class="home-comfort"><div class="comfort-head"><span>🌷 مساحة هدوء</span><small>كلمة ليكي النهارده</small></div><div class="comfort-kind" id="homeComfortKind">'+esc(x[0])+'</div><div class="comfort-message" id="homeComfortMessage">'+esc(x[1])+'</div><div class="comfort-actions"><button class="soft" onclick="saveHomeComfort()">♡ حفظ الرسالة</button></div><details class="comfort-reminder"><summary>⚙ إعدادات التذكير <small>'+(cfg.enabled?'مفعّل · '+esc(cfg.time):'غير مفعّل')+' · بدء اليوم '+(morning.enabled?'مفعّل · 08:00':'غير مفعّل')+'</small></summary><div class="comfort-reminder-controls"><div><b>رسالة لطيفة كل يوم</b><small>اختاري الوقت المناسب ليكي</small></div><input id="comfortTime" type="time" value="'+esc(cfg.time)+'" aria-label="موعد الرسالة اليومية"><button class="btn" onclick="enableComfortReminder()">تفعيل</button>'+(cfg.enabled?'<button class="soft" onclick="disableComfortReminder()">إيقاف</button>':'')+'</div><div class="comfort-reminder-controls"><div><b>إشعار بدء اليوم</b><small>كل صباح الساعة ٨:٠٠</small></div><button class="btn" onclick="enableMorningReminder()">تفعيل إشعار الصباح</button>'+(morning.enabled?'<button class="soft" onclick="disableMorningReminder()">إيقاف</button>':'')+'</div></details></section>'}
+function homeComfortCard(){const x=comfortDailyItem();const cfg=readComfortReminder(),morning=readMorningReminder();return '<section class="home-comfort"><div class="comfort-head"><span>🌷 مساحة هدوء</span><small>كلمة ليكي النهارده</small></div><div class="comfort-kind" id="homeComfortKind">'+esc(x[0])+'</div><div class="comfort-message" id="homeComfortMessage">'+esc(x[1])+'</div><div class="comfort-actions"><button class="soft" onclick="saveHomeComfort()">♡ حفظ الرسالة</button><button class="soft gratitude-toggle" onclick="toggleGratitude()">♡ لحظة امتنان</button></div><div id="gratitudePanel" class="gratitude-panel hidden"><div class="gratitude-prompt">أنا ممتنة النهارده لـ...</div><textarea id="gratitudeInput" rows="2" maxlength="300" placeholder="اكتبي حاجة واحدة ممتنة ليها"></textarea><button class="soft gratitude-save" onclick="saveGratitude()">احفظي امتنان اليوم</button></div><details class="gratitude-history"><summary>امتناناتي السابقة <small>('+((Array.isArray(db.restGratitude)?db.restGratitude.length:0))+')</small></summary><div class="gratitude-history-list">'+(Array.isArray(db.restGratitude)&&db.restGratitude.length?db.restGratitude.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(v=>'<div><small>'+esc(v.date||'')+'</small><span>'+esc(v.text||'')+'</span></div>').join(''):'<p>لسه مفيش امتنانات مسجلة.</p>')+'</div></details><details class="comfort-reminder"><summary>⚙ إعدادات التذكير <small>'+(cfg.enabled?'مفعّل · '+esc(cfg.time):'غير مفعّل')+' · بدء اليوم '+(morning.enabled?'مفعّل · 08:00':'غير مفعّل')+'</small></summary><div class="comfort-reminder-controls"><div><b>رسالة لطيفة كل يوم</b><small>اختاري الوقت المناسب ليكي</small></div><input id="comfortTime" type="time" value="'+esc(cfg.time)+'" aria-label="موعد الرسالة اليومية"><button class="btn" onclick="enableComfortReminder()">تفعيل</button>'+(cfg.enabled?'<button class="soft" onclick="disableComfortReminder()">إيقاف</button>':'')+'</div><div class="comfort-reminder-controls"><div><b>إشعار بدء اليوم</b><small>كل صباح الساعة ٨:٠٠</small></div><button class="btn" onclick="enableMorningReminder()">تفعيل إشعار الصباح</button>'+(morning.enabled?'<button class="soft" onclick="disableMorningReminder()">إيقاف</button>':'')+'</div></details></section>'}
 function nextComfortMessage(){comfortIndex=(comfortIndex+1)%4;refreshHomeComfort()} 
 function refreshHomeComfort(){const x=comfortDailyItem(),kind=$('homeComfortKind'),message=$('homeComfortMessage');if(kind&&message){kind.textContent=x[0];message.textContent=x[1]}}
 let comfortAutoTimer=null;
 function startComfortAutoRotation(){if(comfortAutoTimer)return;comfortAutoTimer=setInterval(()=>{comfortIndex=(comfortIndex+1)%4;refreshHomeComfort()},7000)}
 function saveHomeComfort(){db.restFavorites=Array.isArray(db.restFavorites)?db.restFavorites:[];const x=comfortDailyItem();if(db.restFavorites.some(v=>v.text===x[1])){toast('الرسالة محفوظة بالفعل');return}db.restFavorites.unshift({id:uid(),type:'home',text:x[1],ref:x[0],savedAt:localISO()});save();toast('اتحفظت في المفضلة 🌷')}
+
+function toggleGratitude(){const p=$('gratitudePanel');if(!p)return;p.classList.toggle('hidden');if(!p.classList.contains('hidden'))$('gratitudeInput')?.focus()}
+function saveGratitude(){const input=$('gratitudeInput'),value=(input?.value||'').trim();if(!value){toast('اكتبي حاجة صغيرة ممتنة ليها 🌷');return}db.restGratitude=Array.isArray(db.restGratitude)?db.restGratitude:[];const today=localISO();const existing=db.restGratitude.find(x=>x.date===today);if(existing){toast('سجلتي امتنان النهارده بالفعل ❤️');return}db.restGratitude.unshift({id:uid(),date:today,text:value});save();drawTiles();toast('اتحفظ امتنان النهارده ❤️')}
 const COMFORT_KEY='khottaty2027_comfort_reminder_v1';
 function readComfortReminder(){try{return JSON.parse(localStorage.getItem(COMFORT_KEY))||{enabled:false,time:'09:00',last:''}}catch{return {enabled:false,time:'09:00',last:''}}}
 function writeComfortReminder(v){localStorage.setItem(COMFORT_KEY,JSON.stringify(v))}
