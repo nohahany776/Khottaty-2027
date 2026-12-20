@@ -1,4 +1,4 @@
-const CACHE='khottaty-2027-v51';
+const CACHE='khottaty-2027-v52';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./rose-top.png','./rose-bottom.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
