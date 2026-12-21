@@ -1250,6 +1250,14 @@ header .soft{padding:6px 9px;font-size:11px}
  .cv2 h1,.cv2 .tg,.cv2 .hrt{transform:translateY(13px)}
  .cv2 .cover-journal{width:145px;margin:12px 0 14px}
 }
+
+/* تقليل الفراغ أعلى التاج وتقريب مجموعة العنوان، وتصغير زر البداية */
+.cv2 .crown{margin-top:clamp(18px,3vh,30px)!important}
+.cv2 h1,.cv2 .tg,.cv2 .hrt{transform:translateY(0)!important}
+.cv2 .btn{width:min(68vw,330px)!important;padding:10px 20px!important;font-size:clamp(17px,4.4vw,21px)!important;box-shadow:0 6px 0 #48204f,0 10px 18px #765b7d30!important}
+.cv2 .btn span{font-size:21px!important}
+@media(max-height:760px){.cv2 .crown{margin-top:16px!important}.cv2 .btn{width:min(68vw,300px)!important;padding:8px 18px!important}}
+
 </style>
 </head>
 <body>
