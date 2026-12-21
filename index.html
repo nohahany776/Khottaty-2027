@@ -1094,6 +1094,22 @@ header .soft{padding:6px 9px;font-size:11px}
 #content.budget-view .budget-chart-head{margin-bottom:3px;font-size:10px}
 #content.budget-view .budget-chart-track{height:7px}
 #content.budget-view .budget-archive .small{line-height:1.4}
+
+/* بطاقتا ملخص الميزانية جنبًا إلى جنب */
+#content.budget-view>.hero,#content.budget-view>.viz-ring-card{display:inline-flex;vertical-align:top;box-sizing:border-box;width:calc(50% - 5px);min-height:116px;height:116px;margin:0 0 10px;padding:10px 7px;gap:5px;border-radius:15px;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+#content.budget-view>.hero{flex-direction:column;background:linear-gradient(145deg,#fff,#fbe6f0)}
+#content.budget-view>.hero .big{font-size:21px;line-height:1}
+#content.budget-view>.hero>div{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-width:0}
+#content.budget-view>.hero small{font-size:9px;line-height:1.35}
+#content.budget-view>.hero b{font-size:17px;line-height:1.3}
+#content.budget-view>.hero .progress{width:85%;height:5px;margin:2px auto}
+#content.budget-view>.viz-ring-card{flex-direction:column;gap:3px}
+#content.budget-view>.viz-ring-card .viz-ring{width:62px;height:62px;min-width:62px;margin:0}
+#content.budget-view>.viz-ring-card .viz-ring b{width:46px;height:46px;font-size:15px}
+#content.budget-view>.viz-ring-card>div:last-child{display:flex;flex-direction:column;gap:2px;align-items:center}
+#content.budget-view>.viz-ring-card strong{font-size:10px;line-height:1.3}
+#content.budget-view>.viz-ring-card small{font-size:8px;line-height:1.3}
+@media(max-width:380px){#content.budget-view>.hero,#content.budget-view>.viz-ring-card{width:calc(50% - 4px);min-height:108px;height:108px;padding:8px 5px}#content.budget-view>.viz-ring-card .viz-ring{width:55px;height:55px;min-width:55px}#content.budget-view>.viz-ring-card .viz-ring b{width:41px;height:41px;font-size:13px}}
 </style>
 </head>
 <body>
