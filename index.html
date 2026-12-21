@@ -1318,6 +1318,26 @@ header .soft{padding:6px 9px;font-size:11px}
  .cv2 .cover-dots{margin-top:13px!important}
  .cv2 .dpa{padding-top:13px!important}
 }
+
+/* تثبيت الغلاف داخل ارتفاع شاشة الهاتف ومنع تمدده بسبب الحد الأدنى المكرر */
+#cover{height:calc(100svh - 16px)!important;min-height:0!important;max-height:calc(100svh - 16px)!important;box-sizing:border-box!important;overflow:hidden!important;padding:0!important}
+#cover>.cv2{height:100%!important;min-height:0!important;max-height:100%!important;box-sizing:border-box!important;overflow:hidden!important;padding:18px 24px 18px!important}
+.cv2 .crown{margin-top:clamp(105px,16vh,145px)!important}
+.cv2 .cover-journal{width:min(165px,42vw)!important;margin:clamp(17px,2.5vh,25px) 0 clamp(16px,2.5vh,23px)!important}
+.cv2 .btn{width:min(48vw,245px)!important;padding:7px 13px!important;font-size:clamp(15px,3.7vw,18px)!important}
+.cv2 .cover-dots{margin-top:clamp(13px,2vh,19px)!important}
+.cv2 .dpa{padding-top:clamp(12px,2vh,18px)!important}
+@media(max-height:760px){
+ #cover{height:calc(100svh - 12px)!important;max-height:calc(100svh - 12px)!important}
+ #cover>.cv2{padding:12px 18px 12px!important}
+ .cv2 .crown{margin-top:clamp(75px,13vh,105px)!important;width:94px!important}
+ .cv2 .t1{font-size:clamp(60px,15vw,78px)!important}
+ .cv2 .tg{font-size:14px!important;line-height:1.65!important}
+ .cv2 .cover-journal{width:128px!important;margin:10px 0!important}
+ .cv2 .btn{width:min(46vw,215px)!important;padding:6px 11px!important}
+ .cv2 .cover-dots{margin-top:10px!important}
+ .cv2 .dpa{padding-top:9px!important}
+}
 </style>
 </head>
 <body>
