@@ -1193,7 +1193,7 @@ function taskModal(i){
 }
 function saveTaskEdit(i){
  let t=db.tasks[i],name=$('editTaskName').value.trim();if(!name){toast('اكتبي اسم المهمة');return}
- t.name=name;t.iso=$('editTaskDate').value||t.iso;t.date=t.iso;t.time=$('editTaskTime').value;t.duration=Number($('editTaskDuration').value)||0;t.priority=$('editTaskPriority').value;t.category=$('editTaskCategory').value;t.goalId=$('editTaskGoal').value;t.subGoalId=$('editTaskSubGoal').value;t.planItemId=$('editTaskPlan').value;
+ t.name=name;t.iso=$('editTaskDate').value||t.iso;t.date=t.iso;t.time=$('editTaskTime').value;t.duration=Number($('editTaskDuration').value)||0;t.priority=$('editTaskPriority').value;t.category=$('editTaskCategory').value;t.goalId=$('editTaskGoal').value;t.subGoalId=$('editTaskSubGoal').value;t.planItemId=$('editTaskPlan').value;if(t.habitId){const h=(db.habits||[]).find(x=>x.id===t.habitId);if(h){h.name=t.name;h.time=t.time;h.taskDate=t.iso;}}
  save();$('modalRoot').innerHTML='';draw('daily');toast('تم تعديل هذه المهمة فقط');
 }
 function deleteTask(i){if(!confirm('حذف هذه المهمة فقط؟'))return;const t=db.tasks[i];if(t?.habitId)db.habits=(db.habits||[]).filter(h=>h.id!==t.habitId);db.tasks.splice(i,1);save();$('modalRoot').innerHTML='';draw('daily')}
