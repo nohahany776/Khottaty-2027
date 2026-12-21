@@ -11,7 +11,7 @@
 <title>مساحتي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--pink:#efd5e2;--lav:#e6dced;--mauve:#765a79;--deep:#59445f;--ink:#554b55;--muted:#a0929d;--paper:#fffdf9;--line:#eadde5;--gold:#c6a276;--sage:#a9b9a7;--rose:#c99eb6;--shadow:0 18px 45px #66506b18}
@@ -1194,14 +1194,21 @@ header .soft{padding:6px 9px;font-size:11px}
 @media(max-height:760px){#cover>.cv2{padding-top:34px;padding-bottom:40px}.cv2 .cover-kicker{margin-bottom:4px}.cv2 .crown{width:58px;height:42px}.cv2 .t1{font-size:clamp(64px,16vw,82px)}.cv2 .tg{font-size:13px;line-height:1.7}.cv2 .cover-journal{width:150px;margin:6px 0 10px}.cv2 .cover-dots{margin-top:13px}.cv2 .dpa{padding-top:12px}}
 @media(min-width:600px){#cover>.cv2{max-width:620px}.cv2 .rt{width:47%}.cv2 .rb{width:34%}}
 
+
+/* تعديل التاج والخط بعد معاينة الغلاف على الهاتف */
+.cv2 .cover-kicker{display:none!important}
+.cv2 .crown{width:94px;height:64px;margin:0 0 7px;filter:drop-shadow(0 5px 5px #9d789022)}
+.cv2 .t1{font-family:'Noto Naskh Arabic',serif;font-size:clamp(75px,18vw,98px);font-weight:700;line-height:1.42;letter-spacing:0;color:#51285a;text-shadow:0 1px 0 #fff,0 5px 12px #76527a18;padding:0 8px 8px}
+.cv2 .tg{font-family:'Noto Naskh Arabic',serif;font-weight:600;font-size:clamp(15px,3.8vw,18px);line-height:1.9;max-width:340px;color:#49334d}
+@media(max-height:760px){.cv2 .crown{width:70px;height:49px;margin-bottom:2px}.cv2 .t1{font-size:clamp(66px,16vw,82px)}}
+
 </style>
 </head>
 <body>
 <main class="app">
 <section id="cover" class="cover"><div class="cover cv2">
 <img class="rose rt" src="rose-top.png" alt=""><img class="rose rb" src="rose-bottom.png" alt="">
-<div class="cover-kicker">مساحة تشبهك وتحتوي أحلامك</div>
-<svg class="crown" viewBox="0 0 60 40" aria-hidden="true"><path d="M6 32 3 12l12 10L30 4l15 18 12-10-3 20Z" fill="#f5dfb8" stroke="#b99562" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 35h44" stroke="#b99562" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="4" r="2.6" fill="#d995b4"/><circle cx="3" cy="12" r="2" fill="#d995b4"/><circle cx="57" cy="12" r="2" fill="#d995b4"/></svg>
+<svg class="crown" viewBox="0 0 100 68" aria-hidden="true"><defs><linearGradient id="goldCrown" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#d9b66e"/><stop offset="1" stop-color="#a77d3f"/></linearGradient></defs><path d="M13 49 7 20 29 35 49 7 70 35 93 20 87 49Z" fill="url(#goldCrown)" stroke="#a9824e" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 49Q50 58 87 49L83 57Q50 65 17 57Z" fill="#d9b66e" stroke="#a9824e" stroke-width="1.8"/><path d="M20 43 16 27 31 38 49 14 68 38 84 27 80 43Q50 51 20 43Z" fill="#fff0c7" opacity=".48"/><circle cx="7" cy="19" r="4" fill="#d9b66e" stroke="#a9824e"/><circle cx="49" cy="7" r="4.5" fill="#e8c987" stroke="#a9824e"/><circle cx="93" cy="19" r="4" fill="#d9b66e" stroke="#a9824e"/><path d="m49 25 5 6-5 7-5-7Z" fill="#fff8e5" stroke="#b38c54" stroke-width="1.2"/></svg>
 <h1><span class="t1">مساحتي</span></h1>
 <p class="tg">مساحتك لترتّبي أفكارك، وتخطّطي لأحلامك، وتعيشي كل يوم بخطوة أقرب لنفسك.</p>
 <div class="hrt"><i></i><span>♡</span><i></i></div>
