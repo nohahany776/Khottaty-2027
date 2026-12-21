@@ -831,10 +831,11 @@ header .soft{padding:6px 9px;font-size:11px}
 /* Place the two habit controls side by side */
 .habit-settings-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
 .habit-settings-row>.habit-settings{min-width:0;margin:7px 0!important}
-.habit-settings-row>.habit-settings[open]{grid-column:1/-1}!important;width:100%!important;box-sizing:border-box
+.habit-settings-row>.habit-settings[open]{grid-column:1/-1!important;width:100%!important;max-width:100%;box-sizing:border-box}
 .habit-add-trigger{display:inline-flex;align-items:center;justify-content:center;margin:10px 0 2px;padding:7px 13px!important;font-size:11px!important;border-radius:9px!important}
 .habit-tracker-table td:first-child{font-weight:600;}
 .habit-settings-row>.habit-settings[open] .item{width:100%;box-sizing:border-box}
+.habit-settings-row>.habit-settings[open] .item{margin:1px 0!important;padding:2px 6px!important;min-height:0!important;line-height:1.2!important}
 .habit-settings-row>.habit-settings[open] .item label{display:flex;align-items:center;gap:8px;min-width:0;font-size:12px}
 .habit-settings-row>.habit-settings[open] .item input[type=checkbox]{width:17px;height:17px;flex:none}
 .habit-settings-row .habit-settings>summary{min-height:42px;justify-content:center;text-align:center;gap:4px;padding:7px 6px!important;font-size:11px!important}
@@ -856,6 +857,7 @@ header .soft{padding:6px 9px;font-size:11px}
 
 /* جدول متتبع العادات: أعمدة ثابتة وقراءة أوضح على الهاتف */
 .habit-tracker-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid #eadde5;border-radius:13px;background:#fff;scrollbar-width:thin;}
+.habit-tracker-wrap{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;clear:both;align-self:stretch;}
 .habit-tracker-table{width:max-content;min-width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:11px;}
 .habit-tracker-table th,.habit-tracker-table td{width:34px;min-width:34px;padding:5px 2px;border-bottom:1px solid #f0e8f0;border-left:1px solid #f5edf2;white-space:nowrap;}
 .habit-tracker-table th:first-child,.habit-tracker-table td:first-child{width:122px;min-width:122px;max-width:122px;position:sticky;right:0;z-index:2;background:#fffafd;text-align:right;padding:7px 8px;white-space:normal;}
