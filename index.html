@@ -1209,6 +1209,12 @@ header .soft{padding:6px 9px;font-size:11px}
 #cover .cv2>.tg,
 #cover .cv2>.hrt{transform:translateY(18px)}
 
+
+/* تصغير الكشكول وتغيير رسمته وإنزاله قليلًا */
+.cv2 .cover-journal{width:min(168px,44vw);margin:clamp(24px,4vh,38px) 0 clamp(12px,2vh,20px);transform:translateY(24px)}
+.cv2 .cover-journal svg{width:100%;height:auto;display:block}
+@media(max-height:760px){.cv2 .cover-journal{width:135px;margin:16px 0 10px;transform:translateY(18px)}}
+
 </style>
 </head>
 <body>
@@ -1219,7 +1225,21 @@ header .soft{padding:6px 9px;font-size:11px}
 <h1><span class="t1">مساحتي</span></h1>
 <p class="tg">مساحتك لترتّبي أفكارك، وتخطّطي لأحلامك، وتعيشي كل يوم بخطوة أقرب لنفسك.</p>
 <div class="hrt"><i></i><span>♡</span><i></i></div>
-<div class="cover-journal" aria-hidden="true"><svg viewBox="0 0 220 150"><ellipse cx="110" cy="132" rx="78" ry="9" fill="#c49eb4" opacity=".16"/><rect x="49" y="22" width="122" height="108" rx="17" fill="#fff9fc" stroke="#d6b8ca" stroke-width="2" transform="rotate(-5 110 76)"/><rect x="59" y="15" width="112" height="111" rx="15" fill="#f9eaf1" stroke="#b995a9" stroke-width="2" transform="rotate(-5 115 70)"/><rect x="68" y="23" width="95" height="94" rx="10" fill="#fffdfd" stroke="#ead8e3" stroke-width="1.5" transform="rotate(-5 115 70)"/><path d="M135 18v24l10-6 10 5V17" fill="#d7b77c" stroke="#b99562" stroke-width="1.5" transform="rotate(-5 145 30)"/><path d="M91 60c10-13 21-13 31 0-10 2-20 2-31 0Zm15 1v27m-15-7c10-5 20-5 30 0" fill="none" stroke="#c6a4b8" stroke-width="2" stroke-linecap="round"/><path d="M80 102c10-9 18-9 28 0m8 0c10-9 18-9 28 0" fill="none" stroke="#d9bdcd" stroke-width="2" stroke-linecap="round"/><path d="m183 44 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#d8b77d"/><path d="m35 91 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#d8b77d" opacity=".8"/></svg></div>
+<div class="cover-journal" aria-hidden="true"><svg viewBox="0 0 220 160">
+<ellipse cx="110" cy="143" rx="72" ry="8" fill="#b99aaf" opacity=".16"/>
+<g transform="rotate(-7 110 78)">
+<rect x="54" y="22" width="116" height="116" rx="16" fill="#d9c0d0" opacity=".55"/>
+<rect x="49" y="17" width="116" height="116" rx="15" fill="#fffafc" stroke="#b995a9" stroke-width="2.2"/>
+<rect x="57" y="24" width="100" height="102" rx="10" fill="#f7eaf1" stroke="#e1cbd9" stroke-width="1.5"/>
+<rect x="63" y="30" width="88" height="90" rx="7" fill="#fffefe" stroke="#eadce5" stroke-width="1"/>
+<path d="M129 18v27l10-6 10 5V17" fill="#d9b975" stroke="#ad8950" stroke-width="1.5"/>
+<path d="M81 57h52M81 70h52M81 83h40M81 96h46" stroke="#d9c2d1" stroke-width="2" stroke-linecap="round"/>
+<path d="M76 111h61" stroke="#eadce5" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M49 33q-7 3-7 12v75q0 10 10 13" fill="none" stroke="#c5a7b9" stroke-width="3" stroke-linecap="round"/>
+</g>
+<path d="m183 47 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#d8b77d"/>
+<path d="m31 96 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#d8b77d" opacity=".8"/>
+</svg></div>
 <button class="btn" id="startJourneyBtn" type="button">ابدئي رحلتك <span aria-hidden="true">‹</span></button>
 <div class="cover-dots"><i></i><i></i><i></i></div>
 <em class="dpa">مساحتك الخاصة للتخطيط والإنجاز والامتنان</em>
