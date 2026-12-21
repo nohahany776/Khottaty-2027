@@ -576,7 +576,7 @@ header .soft{padding:6px 9px;font-size:11px}
 #homeSummary .home-mini-stats small{font-size:8px!important;line-height:1.2!important}
 
 /* وضع يومك وذاكرة الإنجازات جنبًا إلى جنب */
-.home-top-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:stretch;margin:10px 0 14px}
+.home-top-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:stretch;margin:10px 0 14px}
 .home-top-cards>.home-dashboard,.home-top-cards>.achievement-memory{min-width:0;margin:0;padding:11px 9px;border-radius:15px;display:flex;flex-direction:column}
 .home-top-cards .home-dashboard-heading b,.home-top-cards .achievement-memory-head b{font-size:12px}
 .home-top-cards .home-dashboard-heading small,.home-top-cards .achievement-memory-head small{font-size:8px;line-height:1.5}
@@ -1000,7 +1000,7 @@ function homeSummary(){
  const priorities=pending.length?pending.map(t=>'<div class="home-priority"><span>♡</span><b>'+esc(t.name)+'</b><small>'+(t.time?esc(t.time):'مهمة اليوم')+'</small></div>').join(''):'<div class="home-priority-empty">'+(tasks.length?'أحسنتِ! أنهيتِ مهام اليوم 🌷':'ابدئي يومك بإضافة أول مهمة تحبي تنجزيها.')+'</div>';
  return '<section class="home-welcome"><div class="home-welcome-flower">✿</div><h3>أهلًا بيكي في خطتك</h3><p>'+dateLabel+'</p><div class="home-welcome-line">كل خطوة صغيرة بتقرّبك من الحياة اللي بتحلمي بيها</div><div class="home-welcome-tagline">مساحتك الخاصة للتخطيط والإنجاز والامتنان</div></section>'+homeComfortCard()+
  '<div class="home-top-cards"><section class="home-dashboard"><div class="home-dashboard-heading"><div><small>ابدئي من هنا</small><b>يومك النهارده</b></div><span class="home-dashboard-date">🌷</span></div><div class="home-dashboard-main"><div class="home-donut" style="--progress:'+p*3.6+'deg"><div><b>'+p+'%</b><small>إنجاز اليوم</small></div></div><div class="home-dashboard-copy"><b>'+(done===0?'كل بداية ليها خطوة':remaining===0?'يا سلام! خلصتي المطلوب':'كمّلي على مهلك')+'</b><span>'+(total?('أنجزتِ '+done+' من '+total+'، وباقيلك '+remaining):'لسه مفيش مهام أو عادات مسجلة لليوم')+'</span><button class="btn" onclick="openPage(\'daily\')">ابدئي يومك　←</button></div></div><details class="home-priorities-inline"><summary>أولوياتك النهارده</summary>'+(priorities)+'</details></section>'+
- achievementMemoryCard()+'</div>';
+ '</div>';
 }
 function homeExtras(){
  const last=db.backupLastAt?new Date(db.backupLastAt):null,age=last&&!Number.isNaN(last.getTime())?Math.floor((Date.now()-last.getTime())/86400000):null;
