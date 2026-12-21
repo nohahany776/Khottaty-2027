@@ -1169,11 +1169,47 @@ header .soft{padding:6px 9px;font-size:11px}
 @media(max-height:700px){#cover>.cv2{padding-top:38px;padding-bottom:62px}.cv2 .cover-kicker{margin-bottom:7px}.cv2 .t1{font-size:clamp(68px,18vw,88px)}.cv2 .tg{line-height:1.8}.cv2 .btn{margin-top:9px}.cv2 .dpa{bottom:25px}}
 @media(min-width:600px){#cover>.cv2{max-width:620px;margin:0 auto}.cv2 .rt{width:48%}.cv2 .rb{width:32%}}
 
+
+/* إعادة ترتيب الغلاف وفق المرجع البصري */
+#cover{padding:0;border:0;background:transparent;box-shadow:none;min-height:calc(100svh - 16px)}
+#cover>.cv2{width:100%;min-height:calc(100svh - 16px);max-width:680px;margin:auto;justify-content:flex-start;gap:0;padding:clamp(44px,8vh,76px) 26px 66px;border-radius:30px;background:radial-gradient(ellipse at 48% 42%,#fff9fb 0%,#fcebf0 48%,transparent 80%),linear-gradient(150deg,#f9e9e6 0%,#f7dfe6 55%,#f2e1eb 100%)!important;box-shadow:0 18px 48px #795c7620,inset 0 0 0 7px #ffffff85,inset 0 0 0 9px #c6a27635;overflow:hidden;isolation:isolate}
+#cover>.cv2:before{content:"";position:absolute;inset:15px;border:1px solid #fff9;border-radius:23px;box-shadow:inset 0 0 0 1px #c6a27628;pointer-events:none;z-index:-1}
+.cv2 .rt{top:1%;left:-5%;width:54%;max-width:330px;opacity:.82}
+.cv2 .rb{bottom:4%;right:-8%;width:40%;max-width:245px;opacity:.48}
+.cv2 .cover-kicker{z-index:1;color:#9b7895;font-size:11px;margin:0 0 13px;padding:7px 16px;border:1px solid #ffffffb8;border-radius:30px;background:#fff8fb99}
+.cv2 .crown{width:76px;height:52px;margin:0 0 1px;filter:drop-shadow(0 4px 5px #9d789022)}
+.cv2 h1{display:block;margin:0;z-index:1}
+.cv2 .t1{display:block;font-family:'Amiri',serif;font-size:clamp(72px,18vw,100px);font-weight:700;line-height:1.38;letter-spacing:0;color:#4d2855;text-shadow:0 2px 0 #fff,0 7px 18px #76527a20;padding:0 8px 7px}
+.cv2 .tg{max-width:340px;margin:4px auto 12px;color:#442a4c;font-size:clamp(14px,3.8vw,18px);line-height:1.9;font-weight:600;z-index:1}
+.cv2 .hrt{gap:11px;margin:0 0 5px;color:#a87994;font-size:23px;z-index:1}
+.cv2 .hrt i{width:48px;height:1px;background:linear-gradient(90deg,transparent,#c6a276,transparent)}
+.cv2 .cover-journal{width:min(220px,58vw);height:auto;margin:clamp(10px,2.4vh,22px) 0 clamp(12px,3vh,26px);z-index:1;filter:drop-shadow(0 12px 12px #765b7d20)}
+.cv2 .cover-journal svg{display:block;width:100%;height:auto;overflow:visible}
+.cv2 .btn{margin-top:0;min-width:min(300px,78vw);padding:14px 25px;border:2px solid #c9a36f;border-radius:40px;background:linear-gradient(120deg,#87427e,#54245f);font-size:clamp(17px,4.5vw,21px);font-weight:700;box-shadow:0 8px 0 #4b2355,0 13px 24px #765b7d35;z-index:1}
+.cv2 .btn span{margin-right:9px;font-size:23px}
+.cv2 .cover-dots{display:flex;gap:13px;margin-top:clamp(18px,3vh,29px);z-index:1}
+.cv2 .cover-dots i{width:10px;height:10px;border-radius:50%;background:#d9bdcc}
+.cv2 .cover-dots i:first-child{background:#86537d;box-shadow:0 0 0 3px #d9bdcc70}
+.cv2 .dpa{position:static;margin-top:auto;padding-top:clamp(18px,3vh,28px);font-family:Tahoma,Arial,sans-serif;font-style:normal;font-size:11px;letter-spacing:.2px;color:#68466e;z-index:1}
+@media(max-height:760px){#cover>.cv2{padding-top:34px;padding-bottom:40px}.cv2 .cover-kicker{margin-bottom:4px}.cv2 .crown{width:58px;height:42px}.cv2 .t1{font-size:clamp(64px,16vw,82px)}.cv2 .tg{font-size:13px;line-height:1.7}.cv2 .cover-journal{width:150px;margin:6px 0 10px}.cv2 .cover-dots{margin-top:13px}.cv2 .dpa{padding-top:12px}}
+@media(min-width:600px){#cover>.cv2{max-width:620px}.cv2 .rt{width:47%}.cv2 .rb{width:34%}}
+
 </style>
 </head>
 <body>
 <main class="app">
-<section id="cover" class="cover"><div class="cover cv2"><img class="rose rt" src="rose-top.png" alt=""><img class="rose rb" src="rose-bottom.png" alt=""><div class="cover-kicker">مساحة تشبهك وتحتوي أحلامك</div><svg class="crown" viewBox="0 0 60 40" aria-hidden="true"><path d="M6 32 3 12l12 10L30 4l15 18 12-10-3 20Z" fill="#f5dfb8" stroke="#b99562" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 35h44" stroke="#b99562" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="4" r="2.6" fill="#d995b4"/><circle cx="3" cy="12" r="2" fill="#d995b4"/><circle cx="57" cy="12" r="2" fill="#d995b4"/></svg><h1><span class="t1">مساحتي</span></h1><div class="cover-flourish"><span>✦</span><i></i><span>❀</span><i></i><span>✦</span></div><p class="tg">مساحتك لترتّبي أفكارك، وتخطّطي لأحلامك، وتعيشي كل يوم بخطوة أقرب لنفسك.</p><div class="hrt"><i></i><span>♥</span><i></i></div><button class="btn" id="startJourneyBtn" type="button">ابدئي رحلتك <span aria-hidden="true">←</span></button><em class="dpa">للتخطيط · الإنجاز · الامتنان</em></div></section>
+<section id="cover" class="cover"><div class="cover cv2">
+<img class="rose rt" src="rose-top.png" alt=""><img class="rose rb" src="rose-bottom.png" alt="">
+<div class="cover-kicker">مساحة تشبهك وتحتوي أحلامك</div>
+<svg class="crown" viewBox="0 0 60 40" aria-hidden="true"><path d="M6 32 3 12l12 10L30 4l15 18 12-10-3 20Z" fill="#f5dfb8" stroke="#b99562" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 35h44" stroke="#b99562" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="4" r="2.6" fill="#d995b4"/><circle cx="3" cy="12" r="2" fill="#d995b4"/><circle cx="57" cy="12" r="2" fill="#d995b4"/></svg>
+<h1><span class="t1">مساحتي</span></h1>
+<p class="tg">مساحتك لترتّبي أفكارك، وتخطّطي لأحلامك، وتعيشي كل يوم بخطوة أقرب لنفسك.</p>
+<div class="hrt"><i></i><span>♡</span><i></i></div>
+<div class="cover-journal" aria-hidden="true"><svg viewBox="0 0 220 150"><ellipse cx="110" cy="132" rx="78" ry="9" fill="#c49eb4" opacity=".16"/><rect x="49" y="22" width="122" height="108" rx="17" fill="#fff9fc" stroke="#d6b8ca" stroke-width="2" transform="rotate(-5 110 76)"/><rect x="59" y="15" width="112" height="111" rx="15" fill="#f9eaf1" stroke="#b995a9" stroke-width="2" transform="rotate(-5 115 70)"/><rect x="68" y="23" width="95" height="94" rx="10" fill="#fffdfd" stroke="#ead8e3" stroke-width="1.5" transform="rotate(-5 115 70)"/><path d="M135 18v24l10-6 10 5V17" fill="#d7b77c" stroke="#b99562" stroke-width="1.5" transform="rotate(-5 145 30)"/><path d="M91 60c10-13 21-13 31 0-10 2-20 2-31 0Zm15 1v27m-15-7c10-5 20-5 30 0" fill="none" stroke="#c6a4b8" stroke-width="2" stroke-linecap="round"/><path d="M80 102c10-9 18-9 28 0m8 0c10-9 18-9 28 0" fill="none" stroke="#d9bdcd" stroke-width="2" stroke-linecap="round"/><path d="m183 44 4 9 9 4-9 4-4 9-4-9-9-4 9-4Z" fill="#d8b77d"/><path d="m35 91 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#d8b77d" opacity=".8"/></svg></div>
+<button class="btn" id="startJourneyBtn" type="button">ابدئي رحلتك <span aria-hidden="true">‹</span></button>
+<div class="cover-dots"><i></i><i></i><i></i></div>
+<em class="dpa">مساحتك الخاصة للتخطيط والإنجاز والامتنان</em>
+</div></section>
 <section id="index" class="hidden">
  <header><button class="soft" onclick="show('cover')">الغلاف</button><h2>مساحتي</h2><button class="soft" onclick="show('settings')">الإعدادات</button></header>
  <div class="page"><div id="homeSummary"></div><div class="grid" id="tiles"></div>
