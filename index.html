@@ -1110,6 +1110,17 @@ header .soft{padding:6px 9px;font-size:11px}
 #content.budget-view>.viz-ring-card strong{font-size:10px;line-height:1.3}
 #content.budget-view>.viz-ring-card small{font-size:8px;line-height:1.3}
 @media(max-width:380px){#content.budget-view>.hero,#content.budget-view>.viz-ring-card{width:calc(50% - 4px);min-height:108px;height:108px;padding:8px 5px}#content.budget-view>.viz-ring-card .viz-ring{width:55px;height:55px;min-width:55px}#content.budget-view>.viz-ring-card .viz-ring b{width:41px;height:41px;font-size:13px}}
+
+/* أدوات الميزانية في آخر الصفحة جنبًا إلى جنب */
+#content.budget-view>.budget-bottom-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin:9px 0 0}
+#content.budget-view>.budget-bottom-tools>.budget-categories,#content.budget-view>.budget-bottom-tools>.budget-archive{min-width:0;width:100%;box-sizing:border-box;margin:0;padding:9px;border:1px solid #eee0e9;border-radius:13px;background:#fff}
+#content.budget-view>.budget-bottom-tools .budget-categories>summary{font-size:10px;line-height:1.4}
+#content.budget-view>.budget-bottom-tools .budget-archive h3{font-size:11px;line-height:1.4;margin:0 0 5px}
+#content.budget-view>.budget-bottom-tools .budget-archive p{font-size:9px;line-height:1.5;margin:4px 0;overflow-wrap:anywhere}
+#content.budget-view>.budget-bottom-tools .budget-categories .detailsbody{padding-top:5px}
+#content.budget-view>.budget-bottom-tools .budget-categories .row{display:flex;flex-direction:column;gap:5px;margin:5px 0}
+#content.budget-view>.budget-bottom-tools .budget-categories .item{flex-wrap:wrap;gap:4px;padding:5px 0}
+@media(max-width:360px){#content.budget-view>.budget-bottom-tools{gap:6px}#content.budget-view>.budget-bottom-tools>.budget-categories,#content.budget-view>.budget-bottom-tools>.budget-archive{padding:7px}}
 </style>
 </head>
 <body>
@@ -1383,11 +1394,14 @@ function draw(k){let c=$('content');c.classList.toggle('budget-view',k==='budget
   <div class="budget-expense-fields"><input id="expName" placeholder="بند المصروف"><input id="expAmount" type="number" min="1" placeholder="المبلغ"></div>
   <div class="budget-expense-actions"><select id="expCat">${db.budgetCategories.map(x=>'<option>'+esc(x)+'</option>').join('')}</select><button class="btn" onclick="addExpense()">تسجيل المصروف</button></div>
  </section>
- <details class="habit-settings budget-categories"><summary>إدارة الفئات</summary><div class="detailsbody"><div class="row"><input id="newBudgetCat" placeholder="اسم الفئة الجديدة"><button class="soft" onclick="addBudgetCategory()">إضافة فئة</button></div>${db.budgetCategories.map((cat,i)=>'<div class="item"><label>'+esc(cat)+'</label><button class="soft" onclick="renameBudgetCategory('+i+')">تعديل</button><button class="soft" onclick="deleteBudgetCategory('+i+')">حذف</button></div>').join('')}</div></details>
+
  <section class="budget-expenses-list"><h3>مصروفات الشهر</h3>${db.expenses.length?db.expenses.map((e,i)=>'<div class="budget-expense-item"><div><b>'+esc(e.name)+'</b><small>'+esc(e.cat)+'</small></div><strong>'+Number(e.amount).toLocaleString('ar-EG')+'</strong>'+(db.budgetHistory[db.budgetMonth]?'':'<button class="danger" onclick="deleteExpense('+i+')">×</button>')+'</div>').join(''):'<p class="small">لم تسجلي مصروفات لهذا الشهر بعد.</p>'}</section>
  ${db.budgetHistory[db.budgetMonth]?'<p class="small budget-closed-note">هذا الشهر مغلق ومحفوظ؛ لا يمكن تعديل بياناته.</p>':'<button class="soft budget-close-month" onclick="closeMonth()">إغلاق الشهر وتحويل الفائض للادخار</button>'}
+
+ <section class="card budget-category-summary"><h3>إجمالي المصروفات حسب الفئة</h3><p class="small">توزيع مصروفات الشهر المحدد على الفئات.</p>${budgetCategoryChart()}</section> <div class="budget-bottom-tools">
+ <details class="habit-settings budget-categories"><summary>إدارة الفئات</summary><div class="detailsbody"><div class="row"><input id="newBudgetCat" placeholder="اسم الفئة الجديدة"><button class="soft" onclick="addBudgetCategory()">إضافة فئة</button></div>${db.budgetCategories.map((cat,i)=>'<div class="item"><label>'+esc(cat)+'</label><button class="soft" onclick="renameBudgetCategory('+i+')">تعديل</button><button class="soft" onclick="deleteBudgetCategory('+i+')">حذف</button></div>').join('')}</div></details>
  <section class="card budget-archive"><h3>أرشيف الشهور المغلقة</h3>${Object.entries(db.budgetHistory).sort((a,b)=>b[0].localeCompare(a[0])).map(([mo,x])=>'<p>'+mo+' · ميزانية '+x.income+' · مصروف '+x.spent+' · فائض مدخر '+x.saved+'</p>').join('')||'<p class="small">لا توجد شهور مغلقة بعد.</p>'}</section>
- <section class="card budget-category-summary"><h3>إجمالي المصروفات حسب الفئة</h3><p class="small">توزيع مصروفات الشهر المحدد على الفئات.</p>${budgetCategoryChart()}</section>`;
+ </div>`;
  }
  if(k==='notes'){c.innerHTML=`<p class="sub">مساحتك الخاصة للأفكار والملاحظات.</p><textarea id="notesText" rows="16" placeholder="اكتبي هنا...">${esc(db.notes)}</textarea><button class="btn" onclick="db.notes=$('notesText').value;save();toast('تم الحفظ')">حفظ الملاحظات</button>`}
 }
