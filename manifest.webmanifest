@@ -1,6 +1,6 @@
 {
-  "name": "خطتي 2027",
-  "short_name": "خطتي 2027",
+  "name": "مساحتي",
+  "short_name": "مساحتي",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8edf2",
@@ -9,7 +9,7 @@
   "dir": "rtl",
   "id": "./index.html",
   "scope": "./",
-  "description": "تطبيق شخصي للتخطيط وإدارة الحياة لعام 2027",
+  "description": "مساحة خاصة للتخطيط والإنجاز والامتنان",
   "orientation": "portrait",
   "icons": [
     {
