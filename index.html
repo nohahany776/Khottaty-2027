@@ -19,7 +19,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:active{tr
 .todo-item{display:flex;align-items:center;gap:12px}
 .todo-item label{flex:1;cursor:default}
 .todo-item input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
-.habit-settings{margin:12px 0;padding:10px 12px;border:1px solid #dfc5d8;border-radius:14px;background:#fff8fb}.habit-settings>summary{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#f3e7ef;color:#765a79;font-weight:700;font-size:13px;list-style:none}.habit-settings>summary:before{content:"⚙";font-size:15px}.habit-settings>summary:after{content:"＋";margin-inline-start:auto;color:#765a79}.habit-settings[open]>summary:after{content:"−"}.habit-settings .item{margin:7px 0;padding:7px 9px;background:#fff;border-radius:9px}details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
+.habit-settings{margin:12px 0;padding:10px 12px;border:1px solid #dfc5d8;border-radius:14px;background:#fff8fb}.habit-settings>summary{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:#f3e7ef;color:#765a79;font-weight:700;font-size:13px;list-style:none}.habit-settings>summary:before{content:"⚙";font-size:15px}.habit-settings>summary:after{content:"＋";margin-inline-start:auto;color:#765a79}.habit-settings[open]>summary:after{content:"−"}.habit-settings .item{margin:2px 0;padding:3px 7px;background:#fff;border-radius:8px;min-height:0;line-height:1.25}details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px}
 details>summary::-webkit-details-marker{display:none}
 details>summary:after{content:"⌄";margin-inline-start:auto;color:var(--muted)}
 details[open]>summary:after{content:"⌃"}
@@ -831,7 +831,7 @@ header .soft{padding:6px 9px;font-size:11px}
 /* Place the two habit controls side by side */
 .habit-settings-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
 .habit-settings-row>.habit-settings{min-width:0;margin:7px 0!important}
-.habit-settings-row>.habit-settings[open]{grid-column:1/-1}
+.habit-settings-row>.habit-settings[open]{grid-column:1/-1}!important;width:100%!important;box-sizing:border-box
 .habit-add-trigger{display:inline-flex;align-items:center;justify-content:center;margin:10px 0 2px;padding:7px 13px!important;font-size:11px!important;border-radius:9px!important}
 .habit-tracker-table td:first-child{font-weight:600;}
 .habit-settings-row>.habit-settings[open] .item{width:100%;box-sizing:border-box}
