@@ -1215,38 +1215,62 @@ header .soft{padding:6px 9px;font-size:11px}
 .cv2 .cover-journal svg{width:100%;height:auto;display:block}
 @media(max-height:760px){.cv2 .cover-journal{width:135px;margin:16px 0 10px;transform:translateY(18px)}}
 
+
+/* غلاف مطابق للتكوين المرجعي */
+#cover{min-height:calc(100svh - 16px);padding:0!important;background:transparent!important}
+#cover>.cv2{position:relative;width:100%;max-width:680px;min-height:calc(100svh - 16px);margin:0 auto;padding:clamp(56px,8vh,78px) 24px 30px!important;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;overflow:hidden;border-radius:30px;background:linear-gradient(145deg,#fbece9 0%,#f8e1e6 48%,#f4e5ed 100%)!important;box-shadow:0 15px 40px #80627b20,inset 0 0 0 7px #fff9,inset 0 0 0 9px #d3b68b55}
+#cover>.cv2:before{content:"";position:absolute;inset:17px;border:1px solid #ffffffd9;border-radius:22px;pointer-events:none;z-index:0}
+.cv2 .rt{position:absolute;top:1%;left:-3%;width:52%;max-width:340px;opacity:.95;z-index:0}
+.cv2 .rb{position:absolute;right:-5%;bottom:1%;width:37%;max-width:245px;opacity:.8;z-index:0}
+.cv2 .cover-swirls{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.cv2 .crown{position:relative;z-index:1;width:clamp(104px,27vw,142px);height:auto;margin:clamp(42px,7vh,68px) 0 3px;filter:drop-shadow(0 5px 5px #9d789022)}
+.cv2 h1{position:relative;z-index:1;margin:0}
+.cv2 .t1{font-family:'Noto Naskh Arabic',serif;font-size:clamp(76px,19vw,104px);font-weight:700;line-height:1.3;color:#4c2055;text-shadow:0 2px 0 #fff,0 5px 12px #76527a18;padding:0 8px 6px}
+.cv2 .tg{position:relative;z-index:1;max-width:360px;margin:10px auto 7px;font-family:'Noto Naskh Arabic',serif;font-size:clamp(15px,4vw,19px);font-weight:600;line-height:1.85;color:#38263e}
+.cv2 .hrt{position:relative;z-index:1;display:flex;align-items:center;gap:12px;margin:0;color:#a87994;font-size:27px}
+.cv2 .hrt i{width:55px;height:1px;background:linear-gradient(90deg,transparent,#c6a276,transparent)}
+.cv2 .cover-journal{position:relative;z-index:1;width:min(230px,58vw);margin:clamp(18px,3vh,30px) 0 clamp(18px,3vh,28px);transform:none;filter:drop-shadow(0 12px 12px #765b7d20)}
+.cv2 .cover-journal svg{display:block;width:100%;height:auto}
+.cv2 .btn{position:relative;z-index:2;width:min(78vw,390px);min-width:0;margin:0;padding:13px 24px;border:3px solid #c9a36f;border-radius:48px;background:linear-gradient(110deg,#743276,#51205f);color:#fff;font-family:'Noto Naskh Arabic',serif;font-size:clamp(19px,5vw,24px);font-weight:700;box-shadow:0 8px 0 #48204f,0 13px 22px #765b7d35}
+.cv2 .btn span{font-size:25px;margin-right:12px;color:#f1d79e}
+.cv2 .cover-dots{position:relative;z-index:1;display:flex;gap:14px;margin-top:clamp(20px,3vh,30px)}
+.cv2 .cover-dots i{width:11px;height:11px;border-radius:50%;background:#d7bdcd}
+.cv2 .cover-dots i:first-child{background:#7a3b7b;box-shadow:0 0 0 3px #d7bdcd75}
+.cv2 .dpa{position:relative;z-index:1;margin-top:auto;padding-top:clamp(20px,3vh,30px);font-family:Georgia,serif;font-size:clamp(12px,3.4vw,16px);font-style:normal;letter-spacing:.2px;color:#48264f}
+@media(max-height:760px){#cover>.cv2{padding-top:28px!important;padding-bottom:20px!important}.cv2 .crown{margin-top:30px;width:94px}.cv2 .t1{font-size:clamp(65px,16vw,85px)}.cv2 .tg{font-size:14px;line-height:1.7;margin-top:5px}.cv2 .cover-journal{width:165px;margin:10px 0 12px}.cv2 .cover-dots{margin-top:14px}.cv2 .dpa{padding-top:14px}}
+@media(min-width:600px){#cover>.cv2{max-width:620px}.cv2 .rt{width:47%}.cv2 .rb{width:32%}}
+
 </style>
 </head>
 <body>
 <main class="app">
 <section id="cover" class="cover"><div class="cover cv2">
 <img class="rose rt" src="rose-top.png" alt=""><img class="rose rb" src="rose-bottom.png" alt="">
-<svg class="crown" viewBox="0 0 100 68" aria-hidden="true"><defs><linearGradient id="goldCrown" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#d9b66e"/><stop offset="1" stop-color="#a77d3f"/></linearGradient></defs><path d="M13 49 7 20 29 35 49 7 70 35 93 20 87 49Z" fill="url(#goldCrown)" stroke="#a9824e" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 49Q50 58 87 49L83 57Q50 65 17 57Z" fill="#d9b66e" stroke="#a9824e" stroke-width="1.8"/><path d="M20 43 16 27 31 38 49 14 68 38 84 27 80 43Q50 51 20 43Z" fill="#fff0c7" opacity=".48"/><circle cx="7" cy="19" r="4" fill="#d9b66e" stroke="#a9824e"/><circle cx="49" cy="7" r="4.5" fill="#e8c987" stroke="#a9824e"/><circle cx="93" cy="19" r="4" fill="#d9b66e" stroke="#a9824e"/><path d="m49 25 5 6-5 7-5-7Z" fill="#fff8e5" stroke="#b38c54" stroke-width="1.2"/></svg>
+<svg class="cover-swirls" viewBox="0 0 400 900" preserveAspectRatio="none" aria-hidden="true"><path d="M260 -20C230 110 365 140 335 290S250 390 325 520" fill="none" stroke="#c8ad79" stroke-width="1.2" opacity=".62"/><path d="M310 -20C290 120 405 170 370 300" fill="none" stroke="#c8ad79" stroke-width="1" opacity=".42"/><path d="M-25 560C85 620 10 760 80 900" fill="none" stroke="#c8ad79" stroke-width="1.2" opacity=".55"/><path d="M-15 600C65 660 20 770 105 880" fill="none" stroke="#c8ad79" stroke-width="1" opacity=".35"/></svg>
+<svg class="crown" viewBox="0 0 120 110" aria-hidden="true"><defs><linearGradient id="crownGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1bf"/><stop offset=".5" stop-color="#d9b66e"/><stop offset="1" stop-color="#a77b3e"/></linearGradient></defs><path d="M23 67 12 28 38 48 60 8 82 48 108 28 97 67Z" fill="url(#crownGold)" stroke="#a9824e" stroke-width="2.4" stroke-linejoin="round"/><path d="M23 67Q60 77 97 67L92 78Q60 87 28 78Z" fill="#d9b66e" stroke="#a9824e" stroke-width="2"/><circle cx="12" cy="27" r="5" fill="#e7c987" stroke="#a9824e"/><circle cx="60" cy="8" r="5.5" fill="#e7c987" stroke="#a9824e"/><circle cx="108" cy="27" r="5" fill="#e7c987" stroke="#a9824e"/><path d="M60 91c-34 0-56 8-56 16 0 5 24 1 56-2 32 3 56 7 56 2 0-8-22-16-56-16Z" fill="none" stroke="#c6a46b" stroke-width="3"/><path d="M18 104c17 9 67 9 84 0" fill="none" stroke="#ead39d" stroke-width="1.5"/></svg>
 <h1><span class="t1">مساحتي</span></h1>
 <p class="tg">مساحتك لترتّبي أفكارك، وتخطّطي لأحلامك، وتعيشي كل يوم بخطوة أقرب لنفسك.</p>
 <div class="hrt"><i></i><span>♡</span><i></i></div>
-<div class="cover-journal" aria-hidden="true"><svg viewBox="0 0 240 190">
-<ellipse cx="120" cy="166" rx="83" ry="10" fill="#b99aaf" opacity=".16"/>
-<g transform="rotate(-7 120 91)">
-<rect x="49" y="25" width="145" height="132" rx="23" fill="#d8bdcf" opacity=".42"/>
-<rect x="42" y="18" width="145" height="132" rx="22" fill="#fffafd" stroke="#c6a4b9" stroke-width="3"/>
-<rect x="51" y="26" width="128" height="116" rx="17" fill="#f6e5ee" stroke="#e1c7d7" stroke-width="2"/>
-<rect x="59" y="33" width="112" height="102" rx="13" fill="#fffdfd" stroke="#eadce5" stroke-width="1.5"/>
-<path d="M143 20v34l12-7 12 7V19" fill="#d9b875" stroke="#a98750" stroke-width="2" stroke-linejoin="round"/>
-<path d="M174 79q12-3 13 8v14q-1 8-10 8h-8V83q0-4 5-4Z" fill="#e9bfd0" stroke="#bd91aa" stroke-width="2"/>
-<circle cx="176" cy="94" r="3" fill="#c49a69"/>
-<path d="M82 103q13-19 28-4 14-15 28 4" fill="none" stroke="#d9bfd0" stroke-width="2.5" stroke-linecap="round"/>
-<path d="M91 83q13-16 27 0-14 4-27 0Zm13 1v24" fill="none" stroke="#c9a9bd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M78 119q10-8 20-1m43 1q-10-8-20-1" fill="none" stroke="#d8bfd0" stroke-width="2.3" stroke-linecap="round"/>
-<path d="M69 133q-8 6-15 0m119-1q8 6 15 0" fill="none" stroke="#e6d3df" stroke-width="2" stroke-linecap="round"/>
+<div class="cover-journal" aria-hidden="true"><svg viewBox="0 0 260 210">
+<ellipse cx="130" cy="183" rx="91" ry="11" fill="#b99aaf" opacity=".16"/>
+<g transform="rotate(-7 130 100)">
+<rect x="48" y="29" width="164" height="143" rx="24" fill="#fff9fc" stroke="#d7bdce" stroke-width="2.5"/>
+<rect x="57" y="37" width="146" height="127" rx="18" fill="#f9eaf1" stroke="#c9a8bb" stroke-width="2"/>
+<rect x="65" y="44" width="130" height="113" rx="14" fill="#fffdfd" stroke="#eadce5" stroke-width="1.5"/>
+<path d="M151 30v37l13-8 13 8V28" fill="#d9b875" stroke="#a98750" stroke-width="2"/>
+<path d="M198 91q16-4 17 10v14q-1 10-12 10h-10V96q0-5 5-5Z" fill="#e9bfd0" stroke="#bd91aa" stroke-width="2"/><circle cx="203" cy="108" r="3.2" fill="#c49a69"/>
+<path d="M91 113q18-24 36-2 18-22 37 2" fill="none" stroke="#d9bfd0" stroke-width="3" stroke-linecap="round"/>
+<path d="M104 88q22-25 43 0-21 6-43 0Zm21 2v33" fill="none" stroke="#c9a9bd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M82 143q16-12 31-2m48 2q-16-12-31-2" fill="none" stroke="#d8bfd0" stroke-width="2.5" stroke-linecap="round"/>
 </g>
-<path d="m202 57 5 11 11 5-11 5-5 11-5-11-11-5 11-5Z" fill="#d8b77d"/>
-<path d="m30 115 4 8 8 4-8 4-4 8-4-8-8-4 8-4Z" fill="#d8b77d" opacity=".85"/>
-<path d="M47 151q10-16 20-7-8 4-20 7Zm0 0q-7-15-15-9 6 5 15 9Z" fill="#c8d0c1" opacity=".8"/>
+<path d="M28 115c-14-18 1-30 15-23 4-18 31-17 34 2 17 0 18 25 1 28H40c-7 0-11-2-12-7Z" fill="#fffafd" stroke="#eadde6" stroke-width="1.5" opacity=".92"/>
+<path d="M191 70c-10-13 1-22 11-17 3-13 22-12 24 2 12 0 13 17 1 19h-28c-5 0-8-1-8-4Z" fill="#fffafd" stroke="#eadde6" stroke-width="1.2" opacity=".88"/>
+<path d="m222 45 5 11 11 5-11 5-5 11-5-11-11-5 11-5Z" fill="#d8b77d"/><path d="m31 155 4 8 8 4-8 4-4 8-4-8-8-4 8-4Z" fill="#d8b77d" opacity=".85"/>
+<path d="M64 161q13-20 26-9-11 5-26 9Zm0 0q-9-17-19-10 8 6 19 10Z" fill="#c8d0c1" opacity=".8"/>
 </svg></div>
 <button class="btn" id="startJourneyBtn" type="button">ابدئي رحلتك <span aria-hidden="true">‹</span></button>
 <div class="cover-dots"><i></i><i></i><i></i></div>
-<em class="dpa">مساحتك الخاصة للتخطيط والإنجاز والامتنان</em>
+<em class="dpa">✦　Dream • Plan • Achieve　✦</em>
 </div></section>
 <section id="index" class="hidden">
  <header><button class="soft" onclick="show('cover')">الغلاف</button><h2>مساحتي</h2><button class="soft" onclick="show('settings')">الإعدادات</button></header>
