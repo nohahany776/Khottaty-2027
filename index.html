@@ -1280,6 +1280,21 @@ header .soft{padding:6px 9px;font-size:11px}
  .cv2 h1,.cv2 .tg,.cv2 .hrt{transform:translateY(25px)!important}
  .cv2 .btn{width:min(50vw,225px)!important;padding:6px 12px!important}
 }
+
+/* محاكاة تنسيق الغلاف المرجعي: تاج كبير، عنوان زخرفي، وزر أصغر */
+.cv2 .crown{width:clamp(118px,30vw,150px)!important;margin-top:clamp(54px,8vh,78px)!important;margin-bottom:0!important}
+.cv2 h1{position:relative;margin:0!important;padding:0 0 10px}
+.cv2 h1:after{content:"";position:absolute;left:18%;right:8%;bottom:0;height:13px;border-bottom:3px solid #c9a66b;border-radius:0 0 55% 50%;transform:rotate(-5deg);opacity:.9}
+.cv2 .t1{font-family:'Amiri',serif!important;font-size:clamp(82px,20vw,110px)!important;font-weight:700!important;line-height:1.25!important;letter-spacing:-1.5px!important;color:#55245e!important;text-shadow:0 2px 0 #fff8,0 5px 10px #76527a20!important}
+.cv2 .tg{font-family:'Noto Naskh Arabic',serif!important;font-size:clamp(16px,4vw,19px)!important;font-weight:600!important;line-height:1.9!important;margin-top:20px!important}
+.cv2 .btn{width:min(48vw,235px)!important;padding:7px 12px!important;font-size:clamp(15px,3.8vw,18px)!important;border-width:2px!important;border-radius:42px!important;box-shadow:0 5px 0 #48204f,0 9px 16px #765b7d30!important}
+.cv2 .btn span{font-size:18px!important}
+@media(max-height:760px){
+ .cv2 .crown{margin-top:38px!important;width:104px!important}
+ .cv2 .t1{font-size:clamp(68px,17vw,88px)!important}
+ .cv2 .tg{margin-top:12px!important}
+ .cv2 .btn{width:min(48vw,215px)!important}
+}
 </style>
 </head>
 <body>
