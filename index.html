@@ -1240,6 +1240,16 @@ header .soft{padding:6px 9px;font-size:11px}
 @media(max-height:760px){#cover>.cv2{padding-top:28px!important;padding-bottom:20px!important}.cv2 .crown{margin-top:30px;width:94px}.cv2 .t1{font-size:clamp(65px,16vw,85px)}.cv2 .tg{font-size:14px;line-height:1.7;margin-top:5px}.cv2 .cover-journal{width:165px;margin:10px 0 12px}.cv2 .cover-dots{margin-top:14px}.cv2 .dpa{padding-top:14px}}
 @media(min-width:600px){#cover>.cv2{max-width:620px}.cv2 .rt{width:47%}.cv2 .rb{width:32%}}
 
+
+/* ضبط أحجام ومسافات عناصر الغلاف */
+.cv2 .crown{margin-top:clamp(58px,9vh,86px)}
+.cv2 h1,.cv2 .tg,.cv2 .hrt{transform:translateY(18px)}
+.cv2 .cover-journal{width:min(178px,45vw);margin:clamp(18px,3vh,28px) 0 clamp(18px,3vh,28px)}
+@media(max-height:760px){
+ .cv2 .crown{margin-top:42px}
+ .cv2 h1,.cv2 .tg,.cv2 .hrt{transform:translateY(13px)}
+ .cv2 .cover-journal{width:145px;margin:12px 0 14px}
+}
 </style>
 </head>
 <body>
