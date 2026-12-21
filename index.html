@@ -1035,6 +1035,32 @@ header .soft{padding:6px 9px;font-size:11px}
  .budget-inputs-row .budget-base input,.budget-inputs-row .budget-add-box input{height:42px!important;min-height:42px!important;font-size:12px!important}
 }
 
+
+/* تنسيق مبسط لميزانية الشهر */
+.budget-month-picker{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;margin:10px 0 14px;border:1px solid #eee1eb;border-radius:14px;background:#fff}
+.budget-month-picker label{font-size:12px;color:var(--deep);font-weight:700}
+.budget-month-picker input{max-width:175px;min-width:0;min-height:38px;padding:6px 9px}
+.budget-inputs-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.budget-base,.budget-add-box{min-width:0;margin:0;padding:11px;border:1px solid #eee2ed;border-radius:14px;background:#fff}
+.budget-base input,.budget-add-box input{width:100%;min-width:0;box-sizing:border-box;min-height:43px;margin:0;font-size:15px}
+.budget-add-box{background:#fff8fb;border-style:solid}
+.budget-add-box .btn{width:100%;margin-top:8px;min-height:36px;padding:7px 5px;font-size:11px}
+.budget-increases{margin-top:12px;border-top:1px solid #f0e5ed;padding-top:7px}
+.budget-expense-panel,.budget-expenses-list{margin:13px 0;padding:14px;border:1px solid #eee0e9;border-radius:17px;background:#fff}
+.budget-expense-panel h3,.budget-expenses-list h3{margin:0 0 11px;font-size:14px;color:var(--deep)}
+.budget-expense-fields,.budget-expense-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.budget-expense-fields input,.budget-expense-actions select{width:100%;min-width:0;box-sizing:border-box}
+.budget-expense-actions .btn{min-width:0;padding:8px 5px;font-size:11px}
+.budget-expense-item{display:flex;align-items:center;gap:9px;padding:10px 2px;border-top:1px solid #f1e8ef}
+.budget-expense-item>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.budget-expense-item b{font-size:12px;color:var(--deep);overflow-wrap:anywhere}
+.budget-expense-item small{font-size:10px;color:var(--muted)}
+.budget-expense-item strong{font-size:13px;color:var(--mauve);white-space:nowrap}
+.budget-expense-item button{min-width:25px;min-height:25px;padding:0;font-size:16px}
+.budget-categories{margin:12px 0}
+.budget-close-month{width:100%;margin:10px 0}
+.budget-archive,.budget-category-summary{margin-top:13px}
+@media(max-width:380px){.budget-panel{padding:12px}.budget-inputs-row{gap:7px}.budget-base,.budget-add-box{padding:8px}.budget-base label,.budget-add-box label{font-size:10px}.budget-expense-fields,.budget-expense-actions{grid-template-columns:1fr}.budget-month-picker input{max-width:150px}}
 </style>
 </head>
 <body>
@@ -1289,7 +1315,31 @@ function draw(k){let c=$('content');
  }
  if(k==='courses'){c.innerHTML=`<p class="sub">أضيفي الكورس وقسّميه إلى أجزاء، ولكل جزء عدد محاضراته. وسجّلي المشاهدة والتطبيق بشكل منفصل.</p>${fieldRow('اسم الكورس','addCourse()')}<div class="course-grid">${db.courses.map((x,i)=>`<div class="card course-card"><div class="parthead"><h3>${esc(x.name)}</h3><div><button class="soft" onclick="renameCourse(${i})">تعديل اسم الكورس</button> <button class="danger" onclick="deleteCourse(${i})">حذف الكورس</button></div></div><div class="row"><select onchange="linkCourse(${i},'goalId',this.value)">${goalOpts(x.goalId)}</select></div><div class="small">${lecStats(courseLectures(x))} · ${x.parts.length} أجزاء</div>${x.parts.map((p,j)=>`<div class="part"><div class="parthead"><b>${esc(p.name)}</b><div><button class="soft" onclick="renamePart(${i},${j})">تعديل</button> <button class="danger" onclick="deletePart(${i},${j})">حذف</button></div></div><div class="small">${p.lectures.length} محاضرات · ${lecStats(p.lectures)}</div>${p.lectures.map((l,k)=>`<div class="item"><label>المحاضرة ${k+1}</label><input type="checkbox" aria-label="إكمال المحاضرة ${k+1}" ${l.done===true||['تمت المشاهدة','تم التطبيق'].includes(l.status)?'checked':''} onchange="setLec(${i},${j},${k},this.checked)"></div>`).join('')}<button class="soft" onclick="addManyLectures(${i},${j})">＋ إضافة عدد من المحاضرات</button></div>`).join('')||'<p class="small">لا توجد أجزاء بعد.</p>'}<button class="btn" onclick="addPart(${i})">＋ إضافة جزء</button></div>`).join('')}`}
  if(k==='quran'){c.innerHTML=`<p class="sub">جدول يومي للحفظ والمراجعة. يبدأ الحفظ من سورة البقرة، وتُسجَّل السورة والآيات والجزء لكل منهما بشكل مستقل.</p><div class="row"><input id="qDayDate" type="date" value="${localISO()}"><button class="btn" onclick="addQuranDay()">＋ إضافة يوم</button></div><div class="tablewrap"><table class="quran-table" style="min-width:0"><thead><tr><th>اليوم</th><th>الحفظ</th><th>ملاحظات</th><th>مراجعة</th><th>ملاحظات</th></tr></thead><tbody>${renderQuranRows()}</tbody></table></div><p class="small">يمكنك تمرير الجدول أفقيًا لعرض كل الأعمدة على شاشة الموبايل.</p>`}
- if(k==='budget'){db.budgetCategories=[...new Set((db.budgetCategories||[]).map(x=>String(x).trim()).filter(Boolean))];if(!db.budgetCategories.length)db.budgetCategories=['مختلف'];c.innerHTML=`<p class="sub">لكل شهر ميزانية مستقلة وسجل محفوظ. الفائض يتحول للادخار عند إغلاق الشهر، ولا ينتقل كميزانية للشهر التالي.</p><div class="row"><label>الشهر</label><input type="month" value="${db.budgetMonth}" onchange="changeBudgetMonth(this.value)"></div><section class="budget-panel"><div class="budget-panel-title"><span>ميزانية الشهر</span><small>تقدري تزودي الميزانية في أي وقت قبل إغلاق الشهر</small></div><div class="budget-inputs-row"><div class="budget-base"><label for="income">مبلغ أول الشهر</label><input id="income" type="number" min="0" value="${Number(db.budgetData[db.budgetMonth]?.baseIncome??db.income)}" onchange="setInitialBudget(this.value)"></div><div class="budget-metrics"><div class="budget-metric"><small>إجمالي الزيادات</small><b>${budgetIncreaseTotal().toLocaleString('ar-EG')}</b></div><div class="budget-metric primary"><small>إجمالي الميزانية</small><b>${db.income.toLocaleString('ar-EG')}</b></div></div><div class="budget-add-box"><label for="budgetIncrease">إضافة مبلغ جديد للميزانية</label><div class="budget-add-row"><input id="budgetIncrease" type="number" min="1" placeholder="اكتبي مبلغ الزيادة"><button class="btn" onclick="addBudgetIncrease()">+ إضافة الزيادة</button></div></div></div><details class="budget-increases"><summary>سجل الزيادات <span>(${(db.budgetData[db.budgetMonth]?.additions||[]).length})</span></summary><div class="budget-increases-list">${(db.budgetData[db.budgetMonth]?.additions||[]).map(x=>'<div class="budget-increase-item"><span>'+esc(x.date||'')+'</span><b>+ '+Number(x.amount).toLocaleString('ar-EG')+'</b></div>').join('')||'<p class="small">لم تتم إضافة زيادات خلال هذا الشهر.</p>'}</div></details></section><div class="row"><input id="expName" placeholder="بند المصروف"><input id="expAmount" type="number" min="1" placeholder="المبلغ"></div><div class="row"><select id="expCat">${db.budgetCategories.map(x=>'<option>'+esc(x)+'</option>').join('')}</select><button class="btn" onclick="addExpense()">تسجيل المصروف</button></div><details class="habit-settings"><summary>إدارة الفئات</summary><div class="detailsbody"><div class="row"><input id="newBudgetCat" placeholder="اسم الفئة الجديدة"><button class="soft" onclick="addBudgetCategory()">إضافة فئة</button></div>${db.budgetCategories.map((cat,i)=>'<div class="item"><label>'+esc(cat)+'</label><button class="soft" onclick="renameBudgetCategory('+i+')">تعديل</button><button class="soft" onclick="deleteBudgetCategory('+i+')">حذف</button></div>').join('')}</div></details>${db.expenses.map((e,i)=>'<div class="item"><label>'+esc(e.name)+' · '+esc(e.cat)+' · '+Number(e.amount).toLocaleString('ar-EG')+'</label>'+(db.budgetHistory[db.budgetMonth]?'':'<button class="soft" onclick="deleteExpense('+i+')">حذف</button>')+'</div>').join('')}${db.budgetHistory[db.budgetMonth]?'<p class="small">هذا الشهر مغلق ومحفوظ؛ لا يمكن تعديل بياناته.</p>':'<button class="soft" onclick="closeMonth()">إغلاق الشهر وتحويل الفائض للادخار</button>'}<div class="card"><h3>أرشيف الشهور المغلقة</h3>${Object.entries(db.budgetHistory).sort((a,b)=>b[0].localeCompare(a[0])).map(([mo,x])=>'<p>'+mo+' · ميزانية '+x.income+' · مصروف '+x.spent+' · فائض مدخر '+x.saved+'</p>').join('')||'<p class="small">لا توجد شهور مغلقة بعد.</p>'}</div><div class="card"><h3>إجمالي المصروفات حسب الفئة</h3><p class="small">توزيع مصروفات الشهر المحدد على جميع الفئات.</p>${budgetCategoryChart()}</div>`}
+ if(k==='budget'){
+ db.budgetCategories=[...new Set((db.budgetCategories||[]).map(x=>String(x).trim()).filter(Boolean))];
+ if(!db.budgetCategories.length)db.budgetCategories=['مختلف'];
+ const additions=db.budgetData[db.budgetMonth]?.additions||[];
+ c.innerHTML=`<p class="sub">ميزانية مستقلة لكل شهر، والرصيد المتبقي يتحول للادخار عند إغلاق الشهر.</p>
+ <div class="budget-month-picker"><label for="budgetMonthPicker">الشهر</label><input id="budgetMonthPicker" type="month" value="${db.budgetMonth}" onchange="changeBudgetMonth(this.value)"></div>
+ <section class="budget-panel">
+  <div class="budget-panel-title"><span>ميزانية الشهر</span><small>حددي المبلغ الأساسي، وأضيفي أي زيادة عند الحاجة.</small></div>
+  <div class="budget-inputs-row">
+   <div class="budget-base"><label for="income">مبلغ أول الشهر</label><input id="income" type="number" min="0" value="${Number(db.budgetData[db.budgetMonth]?.baseIncome??db.income)}" onchange="setInitialBudget(this.value)"></div>
+   <div class="budget-add-box"><label for="budgetIncrease">إضافة مبلغ الزيادة</label><input id="budgetIncrease" type="number" min="1" placeholder="اكتبي مبلغ الزيادة"><button class="btn" onclick="addBudgetIncrease()">＋ إضافة الزيادة</button></div>
+  </div>
+  <details class="budget-increases"><summary>سجل الزيادات <span>(${additions.length})</span></summary><div class="budget-increases-list">${additions.map(x=>'<div class="budget-increase-item"><span>'+esc(x.date||'')+'</span><b>+ '+Number(x.amount).toLocaleString('ar-EG')+'</b></div>').join('')||'<p class="small">لم تتم إضافة زيادات خلال هذا الشهر.</p>'}</div></details>
+ </section>
+ <section class="budget-expense-panel">
+  <h3>تسجيل مصروف</h3>
+  <div class="budget-expense-fields"><input id="expName" placeholder="بند المصروف"><input id="expAmount" type="number" min="1" placeholder="المبلغ"></div>
+  <div class="budget-expense-actions"><select id="expCat">${db.budgetCategories.map(x=>'<option>'+esc(x)+'</option>').join('')}</select><button class="btn" onclick="addExpense()">تسجيل المصروف</button></div>
+ </section>
+ <details class="habit-settings budget-categories"><summary>إدارة الفئات</summary><div class="detailsbody"><div class="row"><input id="newBudgetCat" placeholder="اسم الفئة الجديدة"><button class="soft" onclick="addBudgetCategory()">إضافة فئة</button></div>${db.budgetCategories.map((cat,i)=>'<div class="item"><label>'+esc(cat)+'</label><button class="soft" onclick="renameBudgetCategory('+i+')">تعديل</button><button class="soft" onclick="deleteBudgetCategory('+i+')">حذف</button></div>').join('')}</div></details>
+ <section class="budget-expenses-list"><h3>مصروفات الشهر</h3>${db.expenses.length?db.expenses.map((e,i)=>'<div class="budget-expense-item"><div><b>'+esc(e.name)+'</b><small>'+esc(e.cat)+'</small></div><strong>'+Number(e.amount).toLocaleString('ar-EG')+'</strong>'+(db.budgetHistory[db.budgetMonth]?'':'<button class="danger" onclick="deleteExpense('+i+')">×</button>')+'</div>').join(''):'<p class="small">لم تسجلي مصروفات لهذا الشهر بعد.</p>'}</section>
+ ${db.budgetHistory[db.budgetMonth]?'<p class="small budget-closed-note">هذا الشهر مغلق ومحفوظ؛ لا يمكن تعديل بياناته.</p>':'<button class="soft budget-close-month" onclick="closeMonth()">إغلاق الشهر وتحويل الفائض للادخار</button>'}
+ <section class="card budget-archive"><h3>أرشيف الشهور المغلقة</h3>${Object.entries(db.budgetHistory).sort((a,b)=>b[0].localeCompare(a[0])).map(([mo,x])=>'<p>'+mo+' · ميزانية '+x.income+' · مصروف '+x.spent+' · فائض مدخر '+x.saved+'</p>').join('')||'<p class="small">لا توجد شهور مغلقة بعد.</p>'}</section>
+ <section class="card budget-category-summary"><h3>إجمالي المصروفات حسب الفئة</h3><p class="small">توزيع مصروفات الشهر المحدد على الفئات.</p>${budgetCategoryChart()}</section>`;
+ }
  if(k==='notes'){c.innerHTML=`<p class="sub">مساحتك الخاصة للأفكار والملاحظات.</p><textarea id="notesText" rows="16" placeholder="اكتبي هنا...">${esc(db.notes)}</textarea><button class="btn" onclick="db.notes=$('notesText').value;save();toast('تم الحفظ')">حفظ الملاحظات</button>`}
 }
 
