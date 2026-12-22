@@ -1,4 +1,4 @@
-const CACHE='khottaty-2027-v131';
+const CACHE='khottaty-2027-v132';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./rose-top.png','./rose-bottom.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
@@ -16,13 +16,25 @@ self.addEventListener('activate',event=>{
 });
 self.addEventListener('fetch',event=>{
   if(event.request.method!=='GET')return;
+  const requestUrl=new URL(event.request.url);
+  const sameOrigin=requestUrl.origin===self.location.origin;
+  const isNavigation=event.request.mode==='navigate';
   event.respondWith((async()=>{
     try{
       const response=await fetch(event.request);
-      if(response&&response.ok&&new URL(event.request.url).origin===self.location.origin){
-        const cache=await caches.open(CACHE);cache.put(event.request,response.clone()).catch(()=>{});
+      if(response&&response.ok&&sameOrigin){
+        const cache=await caches.open(CACHE);
+        cache.put(event.request,response.clone()).catch(()=>{});
       }
       return response;
-    }catch(error){const cached=await caches.match(event.request);return cached||caches.match('./index.html')}
+    }catch(error){
+      const cached=await caches.match(event.request);
+      if(cached)return cached;
+      if(sameOrigin&&isNavigation){
+        const appShell=await caches.match('./index.html');
+        if(appShell)return appShell;
+      }
+      return new Response('',{status:503,statusText:'Offline'});
+    }
   })());
 });
