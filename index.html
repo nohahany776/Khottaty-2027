@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
 <style>
 :root{--pink:#efd5e2;--lav:#e6dced;--mauve:#765a79;--deep:#59445f;--ink:#554b55;--muted:#a0929d;--paper:#fffdf9;--line:#eadde5;--gold:#c6a276;--sage:#a9b9a7;--rose:#c99eb6;--shadow:0 18px 45px #66506b18}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 8% 8%,#fff9fc 0,transparent 34%),radial-gradient(ellipse at 92% 88%,#f7e9ef 0,transparent 35%),linear-gradient(135deg,#f2e9f0,#eeeaf4 52%,#f8f0ee);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
@@ -1669,11 +1669,11 @@ function addPlanItem(type,period){let title=$('planItemTitle').value.trim();if(!
 function editPlanItem(id){let p=db.planItems.find(x=>x.id===id);if(!p)return;let title=prompt('تعديل بند الخطة',p.title);if(title===null||!title.trim())return;p.title=title.trim();let g=prompt('اكتبي اسم الهدف الرئيسي لربطه، أو اتركيه فارغًا',db.goals.find(x=>x.id===p.goalId)?.name||'');if(g!==null){let found=db.goals.find(x=>x.name===g.trim());p.goalId=found?.id||''}save();draw(current)}
 function deletePlanItem(id){if(!confirm('حذف بند الخطة؟ ستظل المهام موجودة لكن سيُلغى ارتباطها بهذا البند.'))return;db.planItems=db.planItems.filter(p=>p.id!==id);db.tasks.forEach(t=>{if(t.planItemId===id)t.planItemId=''});db.courses.forEach(c=>{if(c.planItemId===id)c.planItemId=''});save();draw(current)}
 function refreshTaskPlanChoices(){let el=$('taskPlanItem');if(el){let v=el.value;el.innerHTML='<option value="">ربط ببند خطة (اختياري)</option>'+planChoices(v)}}
-function subGoalOptions(goalId,selected=''){const g=db.goals.find(x=>x.id===goalId);return '<option value="">بدون هدف فرعي</option>'+(g?.subs||[]).map(s=>`<option value="${s.id}" ${s.id===selected?'selected':''}>${esc(s.name)}</option>`).join('')}
+function subGoalOptions(goalId,selected=''){const g=db.goals.find(x=>x.id===goalId);return '<option value="">بدون هدف فرعي</option>'+(g?.subs||[]).map(s=>`<option value="${esc(s.id)}" ${s.id===selected?'selected':''}>${esc(s.name)}</option>`).join('')}
 function refreshSubGoalChoices(){const g=$('taskGoal')?.value||'',el=$('taskSubGoal');if(el){const v=el.value;el.innerHTML=subGoalOptions(g,v)}}
 function progressGoal(g){let ms=g.subs.flatMap(s=>s.milestones||[]),ts=db.tasks.filter(t=>t.goalId===g.id||g.subs.some(s=>s.id===t.subGoalId)),a=[];if(ms.length)a.push(ms.filter(m=>m.done).length/ms.length);if(ts.length)a.push(ts.filter(t=>t.done).length/ts.length);return a.length?Math.round(a.reduce((x,y)=>x+y)/a.length*100):0}
 function goalName(id){return db.goals.find(g=>g.id===id)?.name||''}
-function goalOpts(sel){return '<option value="">بدون ربط بهدف</option>'+db.goals.filter(g=>!g.archived||g.id===sel).map(g=>`<option value="${g.id}" ${g.id===sel?'selected':''}>${esc(g.name)}</option>`).join('')}
+function goalOpts(sel){return '<option value="">بدون ربط بهدف</option>'+db.goals.filter(g=>!g.archived||g.id===sel).map(g=>`<option value="${esc(g.id)}" ${g.id===sel?'selected':''}>${esc(g.name)}</option>`).join('')}
 function linkCourse(i,f,v){db.courses[i][f]=v;save();draw('courses')}
 function linkHabit(i,v){db.habits[i].goalId=v;save();draw('monthly')}
 function addGoal(){let n=val();if(!n)return;db.goals.push({id:uid(),name:n,subs:[],archived:false,color:'#c99eb6'});save();draw('goals')}
@@ -1833,11 +1833,39 @@ function toggleWeeklyTask(i,v){if(!db.tasks[i])return;db.tasks[i].done=!!v;if(v)
 function deleteWeeklyTask(i){if(!db.tasks[i]||!confirm('حذف المهمة؟'))return;db.tasks.splice(i,1);save();draw('weekly')}
 function weekKey(){let d=new Date(),one=new Date(d.getFullYear(),0,1),week=Math.ceil((((d-one)/86400000)+one.getDay()+1)/7);return d.getFullYear()+'-W'+String(week).padStart(2,'0')}
 function backup(){try{db.backupLastAt=new Date().toISOString();save();updateBackupStatus();drawTiles();const json=JSON.stringify(db,null,2);if(window.KhottatyNative&&typeof window.KhottatyNative.exportBackup==='function'){window.KhottatyNative.exportBackup(json);toast('اختاري مكان حفظ النسخة الاحتياطية')}else{let blob=new Blob([json],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='masahaty-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('تم تجهيز النسخة الاحتياطية')}}catch(error){toast('تعذر إنشاء النسخة الاحتياطية')}}
-function restore(e){const f=e.target.files?.[0];if(!f)return;if(f.size>20*1024*1024){toast('حجم ملف النسخة أكبر من المسموح');e.target.value='';return}if(!confirm('استعادة النسخة ستستبدل البيانات الحالية على هذا الجهاز. هل أنشأتِ نسخة احتياطية من بياناتك الحالية وتريدين المتابعة؟')){e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const previous=db;try{const x=JSON.parse(reader.result);if(!x||typeof x!=='object'||Array.isArray(x)||!Array.isArray(x.goals))throw new Error('invalid backup');for(const key of ['tasks','habits','courses','quran','expenses'])if(x[key]!==undefined&&!Array.isArray(x[key]))throw new Error('invalid data');db=x;migrate();toast('تمت استعادة النسخة بنجاح');show('index')}catch(error){db=previous;try{save()}catch{}toast('تعذر استعادة الملف: النسخة غير صالحة أو تالفة')}finally{e.target.value=''}};reader.onerror=()=>{toast('تعذر قراءة ملف النسخة');e.target.value=''};reader.readAsText(f)}
+function validateBackupData(x){
+ if(!x||typeof x!=='object'||Array.isArray(x)||Object.getPrototypeOf(x)!==Object.prototype)throw new Error('invalid backup');
+ if(!Array.isArray(x.goals))throw new Error('invalid goals');
+ const arrayKeys=['tasks','habits','courses','quran','expenses','routineItems','weeklyGoals','planItems'];
+ for(const key of arrayKeys)if(x[key]!==undefined&&!Array.isArray(x[key]))throw new Error('invalid '+key);
+ const objectKeys=['plans','monthlyGoals','routineChecks','habitHistory','budgetHistory','budgetData'];
+ for(const key of objectKeys)if(x[key]!==undefined&&(!x[key]||typeof x[key]!=='object'||Array.isArray(x[key])))throw new Error('invalid '+key);
+ const objectArrays=['goals','tasks','habits','courses','quran','expenses','routineItems','weeklyGoals','planItems'];
+ for(const key of objectArrays)for(const item of (x[key]||[]))if(!item||typeof item!=='object'||Array.isArray(item))throw new Error('invalid '+key+' item');
+ if(x.budgetCategories!==undefined&&(!Array.isArray(x.budgetCategories)||x.budgetCategories.some(v=>typeof v!=='string')))throw new Error('invalid budget categories');
+ for(const goal of x.goals){if(goal.subs!==undefined&&!Array.isArray(goal.subs))throw new Error('invalid goal subitems');for(const sub of goal.subs||[]){if(!sub||typeof sub!=='object'||Array.isArray(sub))throw new Error('invalid subgoal');if(sub.milestones!==undefined&&!Array.isArray(sub.milestones))throw new Error('invalid milestones');if(sub.tasks!==undefined&&!Array.isArray(sub.tasks))throw new Error('invalid subgoal tasks')}}
+ for(const course of x.courses||[]){if(course.parts!==undefined&&!Array.isArray(course.parts))throw new Error('invalid course parts');for(const part of course.parts||[]){if(!part||typeof part!=='object'||Array.isArray(part)||!Array.isArray(part.lectures||[]))throw new Error('invalid course lectures')}}
+ for(const q of x.quran||[])if(q.date!==undefined&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(q.date)))throw new Error('invalid Quran date');
+ for(const item of x.planItems||[]){if(item.type!==undefined&&!['annual','monthly','weekly','daily'].includes(item.type))throw new Error('invalid plan type');if(item.period!==undefined&&!/^(\\d{4}|\\d{4}-\\d{2}|\\d{4}-W\\d{2}|\\d{4}-\\d{2}-\\d{2})$/.test(String(item.period)))throw new Error('invalid plan period')}
+ let nodes=0;
+ function inspect(value,depth){
+  if(depth>24||++nodes>100000)throw new Error('backup too complex');
+  if(!value||typeof value!=='object')return;
+  for(const key of Object.keys(value)){
+   if(key==='__proto__'||key==='prototype'||key==='constructor')throw new Error('unsafe backup key');
+   if(key==='id'&&(typeof value[key]!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(value[key])))throw new Error('invalid record id');
+   inspect(value[key],depth+1);
+  }
+ }
+ inspect(x,0);
+ return true;
+}
+function restore(e){const f=e.target.files?.[0];if(!f)return;if(f.size>20*1024*1024){toast('حجم ملف النسخة أكبر من المسموح');e.target.value='';return}if(!confirm('استعادة النسخة ستستبدل البيانات الحالية على هذا الجهاز. هل أنشأتِ نسخة احتياطية من بياناتك الحالية وتريدين المتابعة؟')){e.target.value='';return}const reader=new FileReader();reader.onload=()=>{const previous=db;try{const x=JSON.parse(reader.result);validateBackupData(x);db=x;migrate();toast('تمت استعادة النسخة بنجاح');show('index')}catch(error){db=previous;try{save()}catch{}toast('تعذر استعادة الملف: النسخة غير صالحة أو تالفة')}finally{e.target.value=''}};reader.onerror=()=>{toast('تعذر قراءة ملف النسخة');e.target.value=''};reader.readAsText(f)}
 function resetApp(){if(confirm('سيتم حذف كل البيانات نهائيًا من هذا المتصفح. هل أنتِ متأكدة؟')){localStorage.removeItem(KEY);db=blank();save();show('index')}}
 window.showIndexFromCover=function(){try{show('index')}catch(error){console.error('Cover navigation failed:',error);document.querySelectorAll('main>section').forEach(section=>section.classList.add('hidden'));const home=document.getElementById('index');if(home)home.classList.remove('hidden');const nav=document.getElementById('bnav');if(nav)nav.classList.remove('hidden');try{drawTiles()}catch(renderError){console.error('Home render failed:',renderError)}}};
 document.getElementById('startJourneyBtn')?.addEventListener('click',window.showIndexFromCover);
 drawTiles();
+window.addEventListener('online',()=>{if(authUser&&cloudReady)syncUserData().catch(error=>console.error('Cloud retry failed',error))});
 if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
 </script>
 </body></html>
