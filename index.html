@@ -1551,7 +1551,7 @@ function updateBackupStatus(){
 function drawTiles(){$('homeSummary').innerHTML=homeSummary();startComfortAutoRotation();$('tiles').className='grid index-grid';const group=(title,list)=>'<div class="home-group-title">'+title+'</div>'+list.map(p=>`<button class="tile index-tile" onclick="openPage('${p[0]}')"><span class="ic">${p[0]==='daily'?'🕰️':ICONS[p[0]]}</span><span class="index-copy"><b>${p[1]}</b><small>${p[2]||''}</small></span><span class="index-arrow" aria-hidden="true">‹</span></button>`).join('');$('tiles').innerHTML=group('خطتك وتنظيم حياتك',pages.slice(0,4))+group('باقي جوانب حياتك',pages.slice(4));const extras=$('homeExtras');if(extras)extras.innerHTML=homeExtras();else $('tiles').insertAdjacentHTML('afterend','<div id="homeExtras">'+homeExtras()+'</div>')}
 let taskTab='all',taskDay=localISO();
 function setTaskDay(n){const d=new Date(taskDay+'T12:00');d.setDate(d.getDate()+n);taskDay=localISO(d);draw('daily')}
-function daySortMinutes(v){const s=String(v||'');if(s.includes('الفجر'))return 300;const m=s.match(/(\\d{1,2}):(\\d{2})/);if(!m)return 1380;let h=Number(m[1]),min=Number(m[2]);if(s.includes('ص')&&h===12)h=0;else if((s.includes('م')||s.includes('ظهر')||s.includes('عصر')||s.includes('مغرب')||s.includes('مساء'))&&h<12)h+=12;else if(!s.includes('ص')&&h>=2&&h<=5)h+=12;return h*60+min}
+function daySortMinutes(v){const s=String(v||'');if(s.includes('الفجر'))return 300;const m=s.match(/(\d{1,2}):(\d{2})/);if(!m)return 1380;let h=Number(m[1]),min=Number(m[2]);if(s.includes('ص')&&h===12)h=0;else if((s.includes('م')||s.includes('ظهر')||s.includes('عصر')||s.includes('مغرب')||s.includes('مساء'))&&h<12)h+=12;else if(!s.includes('ص')&&h>=2&&h<=5)h+=12;return h*60+min}
 function setTaskTab(t){taskTab=t;draw('daily')}
 function toggleAddTask(){const c=$('content').querySelector('[data-addform]');c.classList.toggle('hidden')}
 function pct(a,b){return b?Math.round(a/b*100):0}
@@ -1845,8 +1845,8 @@ function validateBackupData(x){
  if(x.budgetCategories!==undefined&&(!Array.isArray(x.budgetCategories)||x.budgetCategories.some(v=>typeof v!=='string')))throw new Error('invalid budget categories');
  for(const goal of x.goals){if(goal.subs!==undefined&&!Array.isArray(goal.subs))throw new Error('invalid goal subitems');for(const sub of goal.subs||[]){if(!sub||typeof sub!=='object'||Array.isArray(sub))throw new Error('invalid subgoal');if(sub.milestones!==undefined&&!Array.isArray(sub.milestones))throw new Error('invalid milestones');if(sub.tasks!==undefined&&!Array.isArray(sub.tasks))throw new Error('invalid subgoal tasks')}}
  for(const course of x.courses||[]){if(course.parts!==undefined&&!Array.isArray(course.parts))throw new Error('invalid course parts');for(const part of course.parts||[]){if(!part||typeof part!=='object'||Array.isArray(part)||!Array.isArray(part.lectures||[]))throw new Error('invalid course lectures')}}
- for(const q of x.quran||[])if(q.date!==undefined&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(q.date)))throw new Error('invalid Quran date');
- for(const item of x.planItems||[]){if(item.type!==undefined&&!['annual','monthly','weekly','daily'].includes(item.type))throw new Error('invalid plan type');if(item.period!==undefined&&!/^(\\d{4}|\\d{4}-\\d{2}|\\d{4}-W\\d{2}|\\d{4}-\\d{2}-\\d{2})$/.test(String(item.period)))throw new Error('invalid plan period')}
+ for(const q of x.quran||[])if(q.date!==undefined&&!/^\d{4}-\d{2}-\d{2}$/.test(String(q.date)))throw new Error('invalid Quran date');
+ for(const item of x.planItems||[]){if(item.type!==undefined&&!['annual','monthly','weekly','daily'].includes(item.type))throw new Error('invalid plan type');if(item.period!==undefined&&!/^(\d{4}|\d{4}-\d{2}|\d{4}-W\d{2}|\d{4}-\d{2}-\d{2})$/.test(String(item.period)))throw new Error('invalid plan period')}
  let nodes=0;
  function inspect(value,depth){
   if(depth>24||++nodes>100000)throw new Error('backup too complex');
