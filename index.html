@@ -1807,16 +1807,16 @@ function habitYearReportContent(year){
  const habitRate=recordedHabitDays?Math.round(habitDone/recordedHabitDays*100):0;
  const fmtMonth=m=>monthNames[Number(m.slice(5,7))-1]+' '+m.slice(0,4);
  const summaryTiles=`<div class="grid year-harvest-stats">
-  <div class="tile"><b>${doneTasks} / ${tasks.length}</b><small>مهام مكتملة</small></div>
+  <div class="tile"><b><span dir="ltr">${doneTasks} / ${tasks.length}</span></b><small>مهام مكتملة</small></div>
   <div class="tile"><b>${habitDone}</b><small>مرات إنجاز العادات</small></div>
   <div class="tile"><b>${recordedHabitDays?habitRate+'%':'—'}</b><small>الالتزام في الأيام المسجلة</small></div>
-  <div class="tile"><b>${monthlyDone} / ${monthlyDone+monthlyOpen}</b><small>أهداف شهرية مكتملة</small></div>
+  <div class="tile"><b><span dir="ltr">${monthlyDone} / ${monthlyDone+monthlyOpen}</span></b><small>أهداف شهرية مكتملة</small></div>
  </div>`;
  const annualSection=`<div class="card"><h3>الأهداف السنوية</h3><div class="year-harvest-note">الحالة والتقدم هنا يعكسان وضع الأهداف الحالي، وليس لقطة تاريخية محفوظة لكل شهر.</div>
   ${annualGoals.length?annualGoals.map(g=>`<div class="item"><label><b>${esc(g.name)}</b><small>${g.archived?'متوقف / مؤرشف':'نشط حاليًا'}</small></label><b>${progressGoal(g)}%</b></div>`).join(''):'<p class="small">لا توجد أهداف سنوية مسجلة.</p>'}
   <p class="small">نشطة: ${annualActive.length} · مؤرشفة: ${annualArchived.length}</p></div>`;
  const monthSection=`<div class="card"><h3>ملخص الشهور</h3>
-  ${monthsWithData.length?monthsWithData.map(m=>`<details class="year-harvest-month"><summary><b>${m.label}</b><span class="small">${m.td}/${m.tasks} مهام · ${m.gd}/${m.goals} أهداف</span></summary><div class="year-harvest-month-body">
+  ${monthsWithData.length?monthsWithData.map(m=>`<details class="year-harvest-month"><summary><b>${m.label}</b><span class="small"><span dir="ltr">${m.td}/${m.tasks}</span> مهام · <span dir="ltr">${m.gd}/${m.goals}</span> أهداف</span></summary><div class="year-harvest-month-body">
    <div class="year-harvest-line"><span>إنجاز المهام</span><b>${m.tasks?Math.round(m.td/m.tasks*100)+'%':'لا توجد مهام'}</b></div><div class="progress"><i style="width:${m.tasks?Math.round(m.td/m.tasks*100):0}%"></i></div>
    <div class="year-harvest-line"><span>العادات المسجلة</span><b>${m.habit===null?'لا توجد سجلات':m.habit+'%'}</b></div>
    <small>${m.habitDone} تمت · ${m.habitMissed} لم تتم · ${m.habitSkipped} تخطي</small>
@@ -1825,8 +1825,8 @@ function habitYearReportContent(year){
   </div></details>`).join(''):'<p class="small">لا توجد سجلات محفوظة لهذه السنة حتى الآن.</p>'}
  </div>`;
  const habitSection=`<div class="card"><h3>رحلة العادات</h3>
-  ${habitTimeline.length?habitTimeline.map(h=>`<div class="item"><label><b>${esc(h.names.join(' ← ')||'اسم العادة غير محفوظ لهذه الفترة')}</b><small>${h.first?'أول ظهور: '+fmtMonth(h.first):''}${h.last?' · آخر شهر نشط: '+fmtMonth(h.last):''}${h.currentNameFallback?' · الاسم الحالي؛ الاسم التاريخي غير محفوظ':''}</small></label><span class="pill">${h.active} شهر نشط</span></div>`).join(''):'<p class="small">لا توجد سجلات عادات لهذه السنة.</p>'}
-  <div class="year-harvest-note">الإجمالي: ${habitDone} إنجاز · ${habitMissed} يوم لم تتم فيه العادة · ${habitSkipped} تخطي. الأيام غير المسجلة لا تدخل في نسبة الالتزام.</div>
+  ${habitTimeline.length?habitTimeline.map(h=>`<div class="item"><label><b>${esc(h.names.join(' ← ')||'اسم العادة غير محفوظ لهذه الفترة')}</b><small>${h.first?'أول ظهور: '+fmtMonth(h.first):''}${h.last?' · آخر شهر نشط: '+fmtMonth(h.last):''}</small></label><span class="pill">${h.active} شهر نشط</span></div>`).join(''):'<p class="small">لا توجد سجلات عادات لهذه السنة.</p>'}
+  <div class="year-harvest-note">الإجمالي: ${habitDone} إنجاز · ${habitMissed} يوم لم تتم فيه العادة · ${habitSkipped} تخطي. الأيام غير المسجلة لا تدخل في نسبة الالتزام. بعض السجلات القديمة لا تحتفظ بالاسم التاريخي، لذلك يظهر الاسم الحالي عند غياب الاسم المحفوظ للشهر.</div>
  </div>`;
  const reviewSection=`<div class="card"><h3>مراجعات العادات الشهرية</h3>
   ${reviews.length?reviews.map(([month,rows])=>{const avg=rows?.length?Math.round(rows.reduce((sum,r)=>sum+Number(r.percent||0),0)/rows.length):0;return `<div class="item"><label><b>${fmtMonth(month)}</b><small>${rows.length} عادات في المراجعة</small></label><b>${rows.length?avg+'%':'—'}</b></div>`}).join(''):'<p class="small">لم تُحفظ مراجعات شهرية خلال هذه السنة.</p>'}
