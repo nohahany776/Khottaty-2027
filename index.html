@@ -1350,6 +1350,7 @@ header .soft{padding:6px 9px;font-size:11px}
 #tiles.index-grid>.index-tile .index-copy small{font-size:8px!important;line-height:1.25!important}
 #tiles.index-grid>.index-tile .index-arrow{font-size:13px!important;line-height:1!important}
 @media(max-width:360px){#tiles.index-grid{column-gap:6px!important;row-gap:1px!important}#tiles.index-grid>.index-tile{min-height:54px!important;padding:4px 5px!important;gap:5px!important}}
+.year-harvest-picker{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:16px}.year-harvest-picker label{font-weight:700;color:var(--ink)}.year-harvest-picker input{max-width:125px;text-align:center}.year-harvest-intro{text-align:center;padding:18px 12px 10px;color:var(--ink)}.year-harvest-intro>span{font-size:25px;color:var(--accent)}.year-harvest-intro h3{margin:5px 0}.year-harvest-intro p,.year-harvest-note,.year-harvest-footnote{color:var(--muted);font-size:.88rem;line-height:1.8}.year-harvest-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.year-harvest-stats .tile{min-height:78px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.year-harvest-stats .tile b{font-size:1.25rem}.year-harvest-month{border-top:1px solid var(--line);padding:11px 0}.year-harvest-month:first-of-type{border-top:0}.year-harvest-month summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.year-harvest-month summary::-webkit-details-marker{display:none}.year-harvest-month summary:after{content:'＋';color:var(--accent);font-size:1.1rem}.year-harvest-month[open] summary:after{content:'−'}.year-harvest-month-body{padding:12px 2px 3px}.year-harvest-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0}.year-harvest-note{padding:9px 0 0}.year-harvest-footnote{padding:8px 4px 20px}
 </style>
 </head>
 <body>
@@ -1602,7 +1603,7 @@ function draw(k){let c=$('content');c.classList.toggle('budget-view',k==='budget
 
  if(k==='yearharvest'){
   const year=new Date().getFullYear();
-  c.innerHTML='<p class="sub" style="text-align:center">وقفة هادئة تشوفي فيها تعبك ومحاولاتك وخطواتك الصغيرة… كل إنجاز يستحق التقدير. ♡</p><div class="card"><h3>السنة</h3><div class="row"><input id="yearHarvestYear" type="number" min="2000" max="2100" value="'+year+'" onchange="changeHarvestYear(this.value)" aria-label="اختيار السنة"></div></div><div id="yearHarvestBody">'+habitYearReportContent(year)+'</div>';
+  c.innerHTML='<div class="year-harvest-picker"><label for="yearHarvestYear">اختاري سنة المراجعة</label><input id="yearHarvestYear" type="number" min="2000" max="2100" value="'+year+'" onchange="changeHarvestYear(this.value)" aria-label="اختيار السنة"></div><div id="yearHarvestBody">'+habitYearReportContent(year)+'</div>';
  }
  if(k==='rest'){
   db.restFavorites=Array.isArray(db.restFavorites)?db.restFavorites:[];
@@ -1772,42 +1773,72 @@ function changeHabitMonth(v){if(v){const old=db.habitMonth||localMonth();if(v>ol
 function saveHabitMonth(){let [y,m]=db.habitMonth.split('-').map(Number),days=new Date(y,m,0).getDate();let a=db.habits.filter(h=>h.trackMonthly!==false&&habitActiveInMonth(h,db.habitMonth)).map(h=>{let vals=h.entries?.[db.habitMonth]||{},scheduled=Array.from({length:days},(_,d)=>d+1).filter(day=>!Array.isArray(h.days)||!h.days.length||h.days.includes(new Date(y,m-1,day).getDay())),done=scheduled.filter(day=>vals[day]==='تمت').length,missed=scheduled.filter(day=>vals[day]==='لم تتم').length,skipped=scheduled.filter(day=>vals[day]==='تخطي').length,unrecorded=scheduled.length-done-missed-skipped,total=done+missed,p=total?Math.round(done/total*100):0;return {habitId:h.id,name:habitNameForMonth(h,db.habitMonth),done,missed,skipped,unrecorded,total,percent:p,rating:p>=90?'ممتازة':p>=75?'جيدة':'تحتاج تحسين'}});db.habitHistory=db.habitHistory||{};db.habitHistory[db.habitMonth]=a;save();toast('تم حفظ تقييم الشهر')}
 function habitYearReportContent(year){
  const y=String(year),months=Array.from({length:12},(_,i)=>y+'-'+String(i+1).padStart(2,'0'));
- const tasks=(db.tasks||[]).filter(t=>String(t.iso||t.date||'').startsWith(y+'-')),doneTasks=tasks.filter(t=>t.done).length;
- let habitDone=0,habitMissed=0,habitSkipped=0,habitCount=0;
+ const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ const tasks=(db.tasks||[]).filter(t=>String(t.iso||t.date||'').startsWith(y+'-'));
+ const doneTasks=tasks.filter(t=>t.done).length,openTasks=tasks.length-doneTasks;
  const habits=(db.habits||[]).filter(h=>!h.legacyTaskRecord);
- habits.forEach(h=>Object.entries(h.entries||{}).forEach(([month,values])=>{if(!month.startsWith(y+'-'))return;Object.values(values||{}).forEach(v=>{if(v==='تمت'){habitDone++;habitCount++}else if(v==='لم تتم'){habitMissed++;habitCount++}else if(v==='تخطي')habitSkipped++})}));
+ let habitDone=0,habitMissed=0,habitSkipped=0,habitUnrecorded=0;
+ const habitMonths=months.map(month=>{
+  let done=0,missed=0,skipped=0,recorded=0;
+  habits.forEach(h=>Object.values(h.entries?.[month]||{}).forEach(v=>{if(v==='تمت'){done++;recorded++}else if(v==='لم تتم'){missed++;recorded++}else if(v==='تخطي')skipped++}));
+  habitDone+=done;habitMissed+=missed;habitSkipped+=skipped;
+  return {month,done,missed,skipped,recorded,percent:recorded?Math.round(done/recorded*100):null};
+ });
  const monthlyGoals=months.flatMap(month=>(db.monthlyGoals?.[month]||[]).map(g=>({...g,reportMonth:month})));
- const monthlyDone=monthlyGoals.filter(g=>g.done).length;
- const annualGoals=db.goals||[],annualActive=annualGoals.filter(g=>!g.archived);
+ const monthlyDone=monthlyGoals.filter(g=>g.done&&!g.archived).length;
+ const monthlyOpen=monthlyGoals.filter(g=>!g.done&&!g.archived).length;
+ const monthlyArchived=monthlyGoals.filter(g=>g.archived).length;
+ const annualGoals=db.goals||[],annualActive=annualGoals.filter(g=>!g.archived),annualArchived=annualGoals.filter(g=>g.archived);
  const reviews=Object.entries(db.habitHistory||{}).filter(([month])=>month.startsWith(y+'-')).sort(([a],[b])=>a.localeCompare(b));
  const habitTimeline=habits.filter(h=>(h.activeMonths||[]).some(m=>m.startsWith(y+'-'))||Object.keys(h.entries||{}).some(m=>m.startsWith(y+'-'))).map(h=>{
   const active=(h.activeMonths||[]).filter(m=>m.startsWith(y+'-')).sort();
-  const names=[...new Set(months.filter(m=>active.includes(m)).map(m=>habitNameForMonth(h,m)).filter(Boolean))];
-  return {id:h.id,names,first:active[0]||'',last:active[active.length-1]||'',active:active.length};
+  const names=[...new Set(active.map(m=>h.namesByMonth?.[m]||'').filter(Boolean))];
+  const entryMonths=Object.keys(h.entries||{}).filter(m=>m.startsWith(y+'-')&&Object.keys(h.entries[m]||{}).length).sort();
+  return {names,first:active[0]||entryMonths[0]||'',last:active[active.length-1]||entryMonths[entryMonths.length-1]||'',active:active.length};
  });
- const monthly=months.map((month,i)=>{
-  const mt=tasks.filter(t=>String(t.iso||t.date||'').startsWith(month+'-')),td=mt.filter(t=>t.done).length;
-  const entries=habits.flatMap(h=>Object.entries(h.entries?.[month]||{}).map(([,v])=>v));
-  const hd=entries.filter(v=>v==='تمت').length,hc=entries.filter(v=>v==='تمت'||v==='لم تتم').length;
-  const goals=db.monthlyGoals?.[month]||[],gd=goals.filter(g=>g.done).length;
-  return {month,label:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][i],tasks:mt.length,td,habit:hc?Math.round(hd/hc*100):0,goals:goals.length,gd};
- });
- const maxTasks=Math.max(1,...monthly.map(m=>m.tasks));
- return `<div class="grid">
-  <div class="tile"><b>${doneTasks} / ${tasks.length}</b><small>مهام منجزة</small></div>
+ const monthsWithData=months.map((month,i)=>{
+  const mt=tasks.filter(t=>String(t.iso||t.date||'').startsWith(month+'-'));
+  const goals=db.monthlyGoals?.[month]||[];
+  const hm=habitMonths[i];
+  const hasReview=!!db.habitHistory?.[month]?.length;
+  return {month,label:monthNames[i],tasks:mt.length,td:mt.filter(t=>t.done).length,goals:goals.filter(g=>!g.archived).length,gd:goals.filter(g=>g.done&&!g.archived).length,archived:goals.filter(g=>g.archived).length,habit:hm.percent,habitDone:hm.done,habitMissed:hm.missed,habitSkipped:hm.skipped,hasReview};
+ }).filter(m=>m.tasks||m.goals||m.archived||m.habitDone||m.habitMissed||m.habitSkipped||m.hasReview);
+ const recordedHabitDays=habitDone+habitMissed;
+ const habitRate=recordedHabitDays?Math.round(habitDone/recordedHabitDays*100):0;
+ const fmtMonth=m=>monthNames[Number(m.slice(5,7))-1]+' '+m.slice(0,4);
+ const summaryTiles=`<div class="grid year-harvest-stats">
+  <div class="tile"><b>${doneTasks} / ${tasks.length}</b><small>مهام مكتملة</small></div>
   <div class="tile"><b>${habitDone}</b><small>مرات إنجاز العادات</small></div>
-  <div class="tile"><b>${habitCount?Math.round(habitDone/habitCount*100):0}%</b><small>نسبة الالتزام بالعادات المسجلة</small></div>
-  <div class="tile"><b>${monthlyDone} / ${monthlyGoals.length}</b><small>أهداف شهرية مكتملة</small></div>
- </div>
- <div class="card"><h3>الأهداف السنوية</h3>${annualGoals.length?annualGoals.map(g=>{const p=progressGoal(g);return `<div class="item"><label>${esc(g.name)} <small>${g.archived?'· مؤرشف':'· مستمر'}</small></label><b>${p}%</b></div>`}).join(''):'<p class="small">لا توجد أهداف سنوية مسجلة.</p>'}</div>
- <div class="card"><h3>ملخص الشهور</h3>${monthly.map(m=>`<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${m.label}</b><small>${m.td}/${m.tasks} مهام · ${m.gd}/${m.goals} أهداف</small></div><div class="progress"><i style="width:${Math.round(m.tasks?m.td/m.tasks*100:0)}%"></i></div><small>إنجاز العادات المسجل: ${m.habit}%</small></div>`).join('')}</div>
- <div class="card"><h3>رحلة العادات خلال السنة</h3>${habitTimeline.length?habitTimeline.map(h=>`<div class="item"><label><b>${esc(h.names.join(' ← ')||'عادة')}</b><div class="small">${h.first?'بدأت في '+h.first:''}${h.last?' · آخر شهر نشط '+h.last:''}</div></label><span class="pill">${h.active} شهر</span></div>`).join(''):'<p class="small">لا توجد سجلات عادات لهذا العام.</p>'}<p class="small">العادات التي توقفت أو تغير اسمها تظل ظاهرة من سجلاتها المحفوظة.</p></div>
- <div class="card"><h3>مراجعات العادات الشهرية</h3>${reviews.length?reviews.map(([month,rows])=>{const avg=rows?.length?Math.round(rows.reduce((a,r)=>a+Number(r.percent||0),0)/rows.length):0;return `<div class="item"><label>${month}</label><b>${avg}%</b><small>${rows.length} عادات</small></div>`}).join(''):'<p class="small">لم يتم حفظ تقييمات شهرية لهذا العام بعد.</p>'}</div>
- <div class="card"><h3>مساحة ذكريات السنة</h3><textarea id="yearMemoryNote" rows="4" placeholder="اكتبي هنا أهم لحظاتك، الحاجات اللي فخورة بيها، والدروس اللي اتعلمتيها...">${esc(db.yearMemories?.[y]||'')}</textarea><button class="btn" onclick="saveYearMemory('${y}')">حفظ ذكرياتي</button></div>
- <p class="small">التقرير يجمع السجلات المتاحة، بما فيها المهام والأهداف المؤرشفة وإنجازات العادات السابقة. أي شهر لم تُسجل فيه بيانات سيظهر دون إنجازات مسجلة.</p>`;
+  <div class="tile"><b>${recordedHabitDays?habitRate+'%':'—'}</b><small>الالتزام في الأيام المسجلة</small></div>
+  <div class="tile"><b>${monthlyDone} / ${monthlyDone+monthlyOpen}</b><small>أهداف شهرية مكتملة</small></div>
+ </div>`;
+ const annualSection=`<div class="card"><h3>الأهداف السنوية</h3><div class="year-harvest-note">الحالة والتقدم هنا يعكسان وضع الأهداف الحالي، وليس لقطة تاريخية محفوظة لكل شهر.</div>
+  ${annualGoals.length?annualGoals.map(g=>`<div class="item"><label><b>${esc(g.name)}</b><small>${g.archived?'متوقف / مؤرشف':'نشط حاليًا'}</small></label><b>${progressGoal(g)}%</b></div>`).join(''):'<p class="small">لا توجد أهداف سنوية مسجلة.</p>'}
+  <p class="small">نشطة: ${annualActive.length} · مؤرشفة: ${annualArchived.length}</p></div>`;
+ const monthSection=`<div class="card"><h3>ملخص الشهور</h3>
+  ${monthsWithData.length?monthsWithData.map(m=>`<details class="year-harvest-month"><summary><b>${m.label}</b><span class="small">${m.td}/${m.tasks} مهام · ${m.gd}/${m.goals} أهداف</span></summary><div class="year-harvest-month-body">
+   <div class="year-harvest-line"><span>إنجاز المهام</span><b>${m.tasks?Math.round(m.td/m.tasks*100)+'%':'لا توجد مهام'}</b></div><div class="progress"><i style="width:${m.tasks?Math.round(m.td/m.tasks*100):0}%"></i></div>
+   <div class="year-harvest-line"><span>العادات المسجلة</span><b>${m.habit===null?'لا توجد سجلات':m.habit+'%'}</b></div>
+   <small>${m.habitDone} تمت · ${m.habitMissed} لم تتم · ${m.habitSkipped} تخطي</small>
+   <div class="year-harvest-line"><span>الأهداف الشهرية</span><b>${m.gd} مكتمل · ${m.goals-m.gd} مفتوح</b></div>
+   ${m.archived?'<small>أهداف مؤرشفة: '+m.archived+'</small>':''}
+  </div></details>`).join(''):'<p class="small">لا توجد سجلات محفوظة لهذه السنة حتى الآن.</p>'}
+ </div>`;
+ const habitSection=`<div class="card"><h3>رحلة العادات</h3>
+  ${habitTimeline.length?habitTimeline.map(h=>`<div class="item"><label><b>${esc(h.names.join(' ← ')||'اسم العادة غير محفوظ لهذه الفترة')}</b><small>${h.first?'أول ظهور: '+fmtMonth(h.first):''}${h.last?' · آخر شهر نشط: '+fmtMonth(h.last):''}</small></label><span class="pill">${h.active} شهر نشط</span></div>`).join(''):'<p class="small">لا توجد سجلات عادات لهذه السنة.</p>'}
+  <div class="year-harvest-note">الإجمالي: ${habitDone} إنجاز · ${habitMissed} يوم لم تتم فيه العادة · ${habitSkipped} تخطي. الأيام غير المسجلة لا تدخل في نسبة الالتزام.</div>
+ </div>`;
+ const reviewSection=`<div class="card"><h3>مراجعات العادات الشهرية</h3>
+  ${reviews.length?reviews.map(([month,rows])=>{const avg=rows?.length?Math.round(rows.reduce((sum,r)=>sum+Number(r.percent||0),0)/rows.length):0;return `<div class="item"><label><b>${fmtMonth(month)}</b><small>${rows.length} عادات في المراجعة</small></label><b>${rows.length?avg+'%':'—'}</b></div>`}).join(''):'<p class="small">لم تُحفظ مراجعات شهرية خلال هذه السنة.</p>'}
+ </div>`;
+ return `<div class="year-harvest-intro"><span>✿</span><h3>كل خطوة ليها قيمة</h3><p>دي صورة من رحلتك خلال ${y}، مبنية على السجلات اللي اتسجلت فعلًا.</p></div>
+ ${summaryTiles}
+ <div class="card year-harvest-tasks"><h3>صورة المهام</h3><div class="year-harvest-line"><span>مكتملة</span><b>${doneTasks}</b></div><div class="progress"><i style="width:${pct(doneTasks,tasks.length)}%"></i></div><div class="year-harvest-line"><span>لم تكتمل</span><b>${openTasks}</b></div><p class="small">يشمل التقرير المهام المؤرشفة طالما لها تاريخ في السنة المختارة.</p></div>
+ ${annualSection}${monthSection}${habitSection}${reviewSection}
+ <div class="card"><h3>ذكريات السنة</h3><p class="small">اكتبي لحظات فخورة بيها، حاجات اتعلمتيها، أو مواقف حابة تفضلي فاكرها.</p><textarea id="yearMemoryNote" rows="4" placeholder="أجمل لحظة… إنجاز أفتخر بيه… حاجة اتعلمتها…">${esc(db.yearMemories?.[y]||'')}</textarea><button class="btn" onclick="saveYearMemory('${y}')">حفظ الذكريات</button></div>
+ <p class="small year-harvest-footnote">ملاحظة: التقرير لا يخمّن البيانات غير المسجلة. بعض التفاصيل التاريخية، مثل نسبة الهدف السنوي في شهر سابق، لا يمكن استعادتها إذا لم تكن قد حُفظت وقتها.</p>`;
 }
-function showHabitYearReport(){const year=Number($('habitReportYear')?.value)||new Date().getFullYear(),body=$('habitReportBody');if(body)body.innerHTML=habitYearReportContent(year)}
-function changeHarvestYear(v){const year=Number(v)||new Date().getFullYear();const body=$('yearHarvestBody');if(body)body.innerHTML=habitYearReportContent(year)}
+function changeHarvestYear(v){const year=Number(v);if(!Number.isInteger(year)||year<2000||year>2100){toast('اختاري سنة صحيحة');return}const body=$('yearHarvestBody');if(body)body.innerHTML=habitYearReportContent(year)}
 function saveYearMemory(year){db.yearMemories=db.yearMemories||{};db.yearMemories[year]=$('yearMemoryNote')?.value||'';save();toast('تم حفظ ذكريات السنة');}
 function habitYearReportMarkup(year){return ''}
 function showHabitYearReport(){const year=Number($('habitReportYear')?.value)||new Date().getFullYear(),body=$('habitReportBody');if(body)body.innerHTML=habitYearReportContent(year)}
