@@ -1351,6 +1351,16 @@ header .soft{padding:6px 9px;font-size:11px}
 #tiles.index-grid>.index-tile .index-arrow{font-size:13px!important;line-height:1!important}
 @media(max-width:360px){#tiles.index-grid{column-gap:6px!important;row-gap:1px!important}#tiles.index-grid>.index-tile{min-height:54px!important;padding:4px 5px!important;gap:5px!important}}
 .year-harvest-picker{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;margin:0 0 14px;background:var(--paper);border:1px solid var(--line);border-radius:16px}.year-harvest-picker label{font-weight:700;color:var(--ink)}.year-harvest-picker input{max-width:125px;text-align:center}.year-harvest-intro{text-align:center;padding:18px 12px 10px;color:var(--ink)}.year-harvest-intro>span{font-size:25px;color:var(--rose)}.year-harvest-intro h3{margin:5px 0}.year-harvest-intro p,.year-harvest-note,.year-harvest-footnote{color:var(--muted);font-size:.88rem;line-height:1.8}.year-harvest-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.year-harvest-stats .tile{min-height:78px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}.year-harvest-stats .tile b{font-size:1.25rem}.year-harvest-month{border-top:1px solid var(--line);padding:11px 0}.year-harvest-month:first-of-type{border-top:0}.year-harvest-month summary{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.year-harvest-month summary::-webkit-details-marker{display:none}.year-harvest-month summary:after{content:'＋';color:var(--rose);font-size:1.1rem}.year-harvest-month[open] summary:after{content:'−'}.year-harvest-month-body{padding:12px 2px 3px}.year-harvest-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0}.year-harvest-note{padding:9px 0 0}.year-harvest-footnote{padding:8px 4px 20px}
+
+/* Year harvest readability on small screens */
+.year-harvest-habit-row{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:13px 2px;border-bottom:1px solid var(--line);min-width:0}
+.year-harvest-habit-name{font-weight:700;line-height:1.9;overflow-wrap:anywhere;word-break:normal;text-align:right}
+.year-harvest-habit-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:var(--muted);font-size:11px;line-height:1.8}
+.year-harvest-habit-meta .pill{margin-inline-start:auto;white-space:nowrap}
+.year-harvest .card{padding:15px 13px;margin:13px 0}
+.year-harvest .card h3{margin:0 0 12px;line-height:1.8}
+.year-harvest .year-harvest-note{margin-top:10px;line-height:2}
+.year-harvest-stats .tile small{line-height:1.8;margin-top:5px}
 </style>
 </head>
 <body>
@@ -1825,7 +1835,7 @@ function habitYearReportContent(year){
   </div></details>`).join(''):'<p class="small">لا توجد سجلات محفوظة لهذه السنة حتى الآن.</p>'}
  </div>`;
  const habitSection=`<div class="card"><h3>رحلة العادات</h3>
-  ${habitTimeline.length?habitTimeline.map(h=>`<div class="item"><label><b>${esc(h.names.join(' ← ')||'اسم العادة غير محفوظ لهذه الفترة')}</b><small>${h.first?'أول ظهور: '+fmtMonth(h.first):''}${h.last?' · آخر شهر نشط: '+fmtMonth(h.last):''}</small></label><span class="pill">${h.active} شهر نشط</span></div>`).join(''):'<p class="small">لا توجد سجلات عادات لهذه السنة.</p>'}
+  ${habitTimeline.length?habitTimeline.map(h=>`<div class="year-harvest-habit-row"><div class="year-harvest-habit-name">${esc(h.names.join(' ← ')||'اسم العادة غير محفوظ لهذه الفترة')}</div><div class="year-harvest-habit-meta">${h.first?'أول ظهور: '+fmtMonth(h.first):''}${h.last?' · آخر شهر نشط: '+fmtMonth(h.last):''}<span class="pill">${h.active} شهر نشط</span></div></div>`).join(''):'<p class="small">لا توجد سجلات عادات لهذه السنة.</p>'}
   <div class="year-harvest-note">الإجمالي: ${habitDone} إنجاز · ${habitMissed} يوم لم تتم فيه العادة · ${habitSkipped} تخطي. الأيام غير المسجلة لا تدخل في نسبة الالتزام. بعض السجلات القديمة لا تحتفظ بالاسم التاريخي، لذلك يظهر الاسم الحالي عند غياب الاسم المحفوظ للشهر.</div>
  </div>`;
  const reviewSection=`<div class="card"><h3>مراجعات العادات الشهرية</h3>
