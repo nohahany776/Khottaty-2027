@@ -1792,7 +1792,7 @@ function habitYearReportContent(year){
  const reviews=Object.entries(db.habitHistory||{}).filter(([month])=>month.startsWith(y+'-')).sort(([a],[b])=>a.localeCompare(b));
  const habitTimeline=habits.filter(h=>(h.activeMonths||[]).some(m=>m.startsWith(y+'-'))||Object.keys(h.entries||{}).some(m=>m.startsWith(y+'-'))).map(h=>{
   const active=(h.activeMonths||[]).filter(m=>m.startsWith(y+'-')).sort();
-  const names=[...new Set(active.map(m=>h.namesByMonth?.[m]||'').filter(Boolean))];
+  const names=[...new Set(active.map(m=>h.namesByMonth?.[m]||'').filter(Boolean))];if(!names.length&&h.name)names.push(h.name+' (الاسم الحالي؛ الاسم التاريخي غير محفوظ)');
   const entryMonths=Object.keys(h.entries||{}).filter(m=>m.startsWith(y+'-')&&Object.keys(h.entries[m]||{}).length).sort();
   return {names,first:active[0]||entryMonths[0]||'',last:active[active.length-1]||entryMonths[entryMonths.length-1]||'',active:active.length};
  });
