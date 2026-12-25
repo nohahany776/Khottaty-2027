@@ -1792,9 +1792,9 @@ function habitYearReportContent(year){
  const reviews=Object.entries(db.habitHistory||{}).filter(([month])=>month.startsWith(y+'-')).sort(([a],[b])=>a.localeCompare(b));
  const habitTimeline=habits.filter(h=>(h.activeMonths||[]).some(m=>m.startsWith(y+'-'))||Object.keys(h.entries||{}).some(m=>m.startsWith(y+'-'))).map(h=>{
   const active=(h.activeMonths||[]).filter(m=>m.startsWith(y+'-')).sort();
-  const names=[...new Set(active.map(m=>h.namesByMonth?.[m]||'').filter(Boolean))];if(!names.length&&h.name)names.push(h.name+' (الاسم الحالي؛ الاسم التاريخي غير محفوظ)');
+  const names=[...new Set(active.map(m=>h.namesByMonth?.[m]||'').filter(Boolean))];const currentNameFallback=!names.length&&!!h.name;if(currentNameFallback)names.push(h.name);
   const entryMonths=Object.keys(h.entries||{}).filter(m=>m.startsWith(y+'-')&&Object.keys(h.entries[m]||{}).length).sort();
-  return {names,first:active[0]||entryMonths[0]||'',last:active[active.length-1]||entryMonths[entryMonths.length-1]||'',active:active.length};
+  return {names,currentNameFallback,first:active[0]||entryMonths[0]||'',last:active[active.length-1]||entryMonths[entryMonths.length-1]||'',active:active.length};
  });
  const monthsWithData=months.map((month,i)=>{
   const mt=tasks.filter(t=>String(t.iso||t.date||'').startsWith(month+'-'));
@@ -1825,7 +1825,7 @@ function habitYearReportContent(year){
   </div></details>`).join(''):'<p class="small">لا توجد سجلات محفوظة لهذه السنة حتى الآن.</p>'}
  </div>`;
  const habitSection=`<div class="card"><h3>رحلة العادات</h3>
-  ${habitTimeline.length?habitTimeline.map(h=>`<div class="item"><label><b>${esc(h.names.join(' ← ')||'اسم العادة غير محفوظ لهذه الفترة')}</b><small>${h.first?'أول ظهور: '+fmtMonth(h.first):''}${h.last?' · آخر شهر نشط: '+fmtMonth(h.last):''}</small></label><span class="pill">${h.active} شهر نشط</span></div>`).join(''):'<p class="small">لا توجد سجلات عادات لهذه السنة.</p>'}
+  ${habitTimeline.length?habitTimeline.map(h=>`<div class="item"><label><b>${esc(h.names.join(' ← ')||'اسم العادة غير محفوظ لهذه الفترة')}</b><small>${h.first?'أول ظهور: '+fmtMonth(h.first):''}${h.last?' · آخر شهر نشط: '+fmtMonth(h.last):''}${h.currentNameFallback?' · الاسم الحالي؛ الاسم التاريخي غير محفوظ':''}</small></label><span class="pill">${h.active} شهر نشط</span></div>`).join(''):'<p class="small">لا توجد سجلات عادات لهذه السنة.</p>'}
   <div class="year-harvest-note">الإجمالي: ${habitDone} إنجاز · ${habitMissed} يوم لم تتم فيه العادة · ${habitSkipped} تخطي. الأيام غير المسجلة لا تدخل في نسبة الالتزام.</div>
  </div>`;
  const reviewSection=`<div class="card"><h3>مراجعات العادات الشهرية</h3>
